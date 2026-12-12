@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Love Mango</title>
+<meta name="claude:search" content="Jeu de drague interactif à choix multiples qui prend la forme d’une conversation de messagerie type WhatsApp. On incarne Marouane qui écrit à Kim, sa meilleure amie d’enfance, avec de l’humour et quatre fins différentes dont une secrète. Proche d’un jeu de roman-photo ou de fiction interactive par SMS.">
+<style>
+:root{--bg:#efe7dc;--hd:#0b6b5c;--hdt:#fff;--in:#fff;--out:#d6f5c9;--tx:#1b2b26;--mut:#6b7a74;--panel:#f7f3ec;--btn:#fff;--bd:#cfd8d2;--acc:#0b6b5c;--note:#fff3b0;--notet:#4a3d00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1714;--hd:#14302a;--in:#1f2c28;--out:#0f4a3b;--tx:#e8f0ec;--mut:#93a39c;--panel:#111e1a;--btn:#1b2a25;--bd:#2c3f38;--acc:#4fd1a8;--note:#4a4210;--notet:#fdf2b5}}
+:root[data-theme="dark"]{--bg:#0d1714;--hd:#14302a;--in:#1f2c28;--out:#0f4a3b;--tx:#e8f0ec;--mut:#93a39c;--panel:#111e1a;--btn:#1b2a25;--bd:#2c3f38;--acc:#4fd1a8;--note:#4a4210;--notet:#fdf2b5}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:"Nunito","Segoe UI",system-ui,sans-serif;display:flex;justify-content:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:10}
+#app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;background:var(--bg);box-shadow:0 0 0 1px var(--bd)}
+header{background:var(--hd);color:var(--hdt);display:flex;align-items:center;gap:10px;padding:10px 14px}
+.av{width:38px;height:38px;border-radius:50%;background:#f0b44c;color:#4a2a00;display:grid;place-items:center;font-weight:800}
+header b{display:block;font-size:16px}header small{font-size:12px;opacity:.85}
+#chat{flex:1;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:5px}
+.m{max-width:80%;padding:7px 10px 5px;border-radius:10px;font-size:15px;line-height:1.35;animation:pop .18s ease-out;word-wrap:break-word}
+.m i{display:block;text-align:right;font-size:10.5px;color:var(--mut);font-style:normal;margin-top:1px}
+.m.i{background:var(--in);align-self:flex-start;border-top-left-radius:2px}
+.m.o{background:var(--out);align-self:flex-end;border-top-right-radius:2px}
+.m.o i{color:var(--mut)}
+.sep{align-self:center;background:var(--in);color:var(--mut);font-size:12px;padding:3px 10px;border-radius:8px;margin:6px 0}
+.note{align-self:center;width:88%;background:var(--note);color:var(--notet);border-radius:6px;padding:10px 12px;font-size:13.5px;line-height:1.4;transform:rotate(-1deg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.note b{display:block;margin-bottom:4px}
+.intro{margin:auto;text-align:center;max-width:320px;line-height:1.5}
+.intro h1{font-size:24px;margin:0 0 8px}.intro p{margin:6px 0;color:var(--mut);font-size:14.5px}
+#bar{background:var(--panel);border-top:1px solid var(--bd);padding:10px;display:flex;flex-direction:column;gap:7px;max-height:50%;overflow-y:auto}
+#bar button{font:inherit;font-size:14.5px;text-align:left;background:var(--btn);color:var(--tx);border:1px solid var(--bd);border-radius:18px;padding:9px 14px;cursor:pointer;line-height:1.3}
+#bar button:hover,#bar button:focus-visible{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:1px}
+#bar button.go{background:var(--acc);color:#fff;text-align:center;font-weight:800;border-color:var(--acc)}
+.end{text-align:center}.end h2{margin:0 0 4px;font-size:18px}.end p{margin:0 0 8px;color:var(--mut);font-size:13.5px}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.dots span{font-size:12px;padding:3px 9px;border-radius:12px;border:1px solid var(--bd);color:var(--mut)}
+.dots span.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.m{animation:none}}
+.m.y{background:var(--note);color:var(--notet)}.m.y b{display:block;font-size:12px;margin-bottom:1px}
+.ch{align-self:center;text-align:center;margin:16px 0 8px;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;font-weight:800;color:var(--acc);font-size:15px}
+.intro input{width:100%;box-sizing:border-box;font:inherit;padding:10px 14px;border-radius:18px;border:1px solid var(--bd);background:var(--btn);color:var(--tx);margin-top:8px;text-align:center}
+.intro input:focus-visible{outline:2px solid var(--acc)}
+.av{flex:none}.av.me{margin-left:8px;width:32px;height:32px;font-size:17px;border:2px solid #ffffff88}
+#tabs{display:flex;gap:4px;background:var(--hd);padding:0 8px 6px;overflow-x:auto}
+#tabs button{flex:none;display:flex;align-items:center;gap:6px;font:inherit;font-size:13px;color:#ffffffbb;background:transparent;border:0;border-bottom:3px solid transparent;padding:4px 8px;cursor:pointer}
+#tabs button.on{color:#fff;border-color:#fff;font-weight:800}
+#tabs .av{width:24px;height:24px;font-size:13px}
+#tabs em{background:#25d366;color:#04301f;border-radius:10px;font-size:11px;font-style:normal;padding:0 6px;font-weight:800}
+#chat{gap:0}.box,.bb{display:flex;flex-direction:column;gap:5px}.box{flex:1}.bb{gap:7px}
+.pick{display:flex;gap:10px;justify-content:center;margin:8px 0}.pick button{width:52px;height:52px;border-radius:50%;border:3px solid transparent;font-size:26px;cursor:pointer}.pick button.on{border-color:var(--acc);transform:scale(1.1)}
+.cm{text-align:left;font-size:13.5px}.cm div{display:flex;gap:8px;margin:5px 0;background:var(--in);padding:6px 8px;border-radius:10px;align-items:center}.cm .av{width:28px;height:28px;font-size:15px}.cm b{display:block;font-size:12px}
+#app{position:relative;overflow:hidden}#back{display:none;background:transparent;border:0;color:#fff;font-size:24px;cursor:pointer;padding:0 2px}
+#list{display:none;flex:1;overflow-y:auto}.li{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd);cursor:pointer;align-items:center}.li:hover{background:var(--panel)}.li .av{width:46px;height:46px;font-size:23px}.li .t{flex:1;min-width:0}.li b,.li small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li small{color:var(--mut);font-size:13px}.li time{font-size:11px;color:var(--mut)}.li em{background:#25d366;color:#04301f;border-radius:10px;font-size:11px;font-style:normal;padding:1px 7px;font-weight:800}
+#toast{position:absolute;top:8px;left:8px;right:8px;background:var(--in);color:var(--tx);border-radius:12px;padding:10px 12px;box-shadow:0 4px 16px #0006;transform:translateY(-150%);transition:transform .3s;z-index:20;display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px}#toast.on{transform:none}
+#prof{display:none;position:absolute;top:60px;left:10px;right:10px;background:var(--in);color:var(--tx);border-radius:12px;padding:12px 14px;box-shadow:0 4px 16px #0006;z-index:15;font-size:14px;cursor:pointer}#prof b{display:block;margin-bottom:4px}
+#ov{display:none;position:absolute;inset:0;z-index:30;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;overflow-y:auto}
+#ov h1.big{font-size:34px;margin:6px 0 10px;line-height:1.1;text-shadow:0 2px 8px #0005}#ov .sm{letter-spacing:3px;font-size:13px;margin:0}#ov .dsc{max-width:340px;line-height:1.5;margin:6px 0 16px}.ob{font:inherit;font-weight:800;border:0;border-radius:24px;padding:11px 26px;margin:5px;background:#fff;color:#222;cursor:pointer;min-width:200px}
+.pick{flex-wrap:wrap}.pick input[type=color]{width:44px;height:44px;border:0;border-radius:50%;padding:0;background:none}.pick input[type=text]{width:56px;text-align:center;font-size:22px;border-radius:12px;border:1px solid var(--bd);background:var(--btn);color:var(--tx)}
+#bar button:disabled{opacity:.55;cursor:not-allowed;font-style:italic}
+#snd,#mus{background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer}#mus{margin-left:auto}.fl{position:absolute;bottom:110px;font-size:38px;animation:fl 1.6s ease-out forwards;pointer-events:none;z-index:25}@keyframes fl{to{transform:translateY(-260px) scale(1.4);opacity:0}}
+:root{--bg:#e9ebee;--hd:#3b5998;--in:#fff;--out:#dde5f4;--tx:#1d2129;--mut:#90949c;--panel:#f6f7f9;--btn:#fff;--bd:#d3d6db;--acc:#3b5998;--note:#fff9d7;--notet:#4a3d00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#18191a;--hd:#242526;--in:#242526;--out:#263a63;--tx:#e4e6eb;--mut:#a8abaf;--panel:#242526;--btn:#3a3b3c;--bd:#3e4042;--acc:#6d8fd8;--note:#4a4210;--notet:#fdf2b5}}
+:root[data-theme="dark"]{--bg:#18191a;--hd:#242526;--in:#242526;--out:#263a63;--tx:#e4e6eb;--mut:#a8abaf;--panel:#242526;--btn:#3a3b3c;--bd:#3e4042;--acc:#6d8fd8;--note:#4a4210;--notet:#fdf2b5}
+body{font-family:"Lucida Grande",Tahoma,Verdana,Arial,sans-serif}header{box-shadow:0 1px 0 #29487d}
+#hn.logo{font-family:Georgia,serif;font-style:italic;font-size:22px;letter-spacing:-.5px}
+.m{border:1px solid var(--bd);border-radius:3px;font-size:14px}.m.o{border-color:#b3c3e6}
+#bar button,#bar button.go,.ob,.intro input{border-radius:3px}.intro input{text-align:left}
+#nav{display:none;background:var(--panel);border-top:1px solid var(--bd)}#nav button{flex:1;background:transparent;border:0;padding:6px 0;font:inherit;font-size:11px;color:var(--mut);cursor:pointer;position:relative}#nav button.on{color:var(--acc);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}#nav b{display:block;font-size:20px}#nav em{position:absolute;top:2px;left:55%;background:#fa3e3e;color:#fff;border-radius:3px;font-size:10px;font-style:normal;padding:0 4px}
+#feed,#fr,#pf{display:none;flex:1;overflow-y:auto}
+.post{background:var(--in);border:1px solid var(--bd);margin:8px;padding:10px;border-radius:3px;font-size:14px}.ph{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ph .av{width:34px;height:34px;font-size:18px}.ph small{margin-left:auto;color:var(--mut)}.pa{display:flex;gap:14px;margin-top:8px;padding-top:6px;border-top:1px solid var(--bd);color:var(--acc);font-size:12px;font-weight:700}
+.su{text-align:left}.logo2{font-family:Georgia,serif;font-style:italic;font-size:36px;color:var(--acc);text-align:center}.gn{display:flex;gap:8px;margin-top:8px}.gn button{flex:1;padding:9px;border:1px solid var(--bd);background:var(--btn);color:var(--tx);border-radius:3px;font:inherit;cursor:pointer}.gn button.on{border-color:var(--acc);outline:2px solid var(--acc)}
+#ov>*{position:relative;z-index:1}#ov>.mg{position:absolute;top:-50px;z-index:0;opacity:.3;pointer-events:none;animation:mgf linear infinite}@keyframes mgf{to{transform:translateY(115vh) rotate(360deg)}}
+.lg{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:58px;text-shadow:0 3px 12px #0006;animation:glow 3s ease-in-out infinite alternate}@keyframes glow{from{transform:scale(1)}to{transform:scale(1.06)}}
+.pv{width:100%;max-width:300px;background:#ffffff22;border-radius:8px;padding:8px;margin:6px 0 14px;display:flex;flex-direction:column;gap:5px}.pv span{padding:6px 10px;border-radius:3px;font-size:13px;text-align:left;max-width:85%;animation:pop .5s both}.pv .a{background:#fff;color:#222;align-self:flex-start}.pv .b{background:#dde5f4;color:#222;align-self:flex-end}
+.note.sg{transform:none;width:88%}.note.sg button{background:var(--btn);color:var(--tx)}
+</style>
+</head>
+<body>
+<div id="app">
+<header><button id="back" aria-label="Retour">←</button><div class="av" id="hav">K</div><div id="hd" style="cursor:pointer;min-width:0"><b id="hn">Kim</b><small id="st">en ligne</small></div><button id="mus" aria-label="Musique">🎵</button><button id="snd" aria-label="Son">🔔</button><div class="av me" id="me"></div></header>
+<div id="toast"></div><div id="prof"></div><div id="list"></div><div id="feed"></div><div id="fr"></div><div id="pf"></div>
+<div id="chat"></div>
+<div id="bar"></div>
+<nav id="nav"></nav>
+<div id="ov"></div>
+</div>
+<script>
+const chat=document.getElementById("chat"),bar=document.getElementById("bar"),st=document.getElementById("st");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let S,step,clk,P="Marouane",found=[];
+try{found=JSON.parse(localStorage.getItem("yf2")||"[]")}catch(e){}
+const ENDS={good:"Bonne fin",true:"Fin parfaite",dist:"À distance",bad:"Mauvaise fin",fz:"Friendzone",alone:"Besoin d’air",sec:"Fin secrète"};
+/* choix : [texte, [amour, friendzone, manip, risque, soutien, mensonge], réponses, options] */
+const z=o=>{const a=Array(24).fill(0);for(const k in o)a[k]=o[k];return a};
+const NS=[
+{h:"Chapitre 1 — 2009 : Le manguier",pre:[{d:"Mercredi après-midi, 2009"},"📟 SMS de Kim (sur le Nokia 1100 de sa mère)","Marouane !!!","J’ai trouvé un manguier GÉANT derrière l’école","Viens vite avant que Yanyaka le trouve"],ch:[["J’arrive en courant ! Prépare le panier 🧺",z({0:1}),["Yes !! Le panier, c’est mon casque 😂","Dépêche-toi, il y a des fourmis rouges…"]],["Maman a dit que je dois finir mes devoirs 📚",z({3:1}),["Les devoirs ?? Pour une mangue ??","Bon… je te garde une peau de mangue."]],["Je viens, mais c’est MOI qui choisis la plus grosse mangue.",z({0:1}),["Marché conclu. (je mentirai quand même)"]]]},
+{pre:["AU SECOURS","Je suis coincée en haut de l’arbre 😭","J’ai peur de descendre… et si je tombe, tu me rattrapes ?"],ch:[["Saute ! Je te rattrape (j’espère).",z({0:2}),["…","Tu m’as rattrapée. On est tombés tous les deux. Mais t’as amorti 😂"]],["Je cours chercher ton père !",z({3:1}),["NON ! Il va me punir !","Reviens !!"]],["Je prends une mangue en attendant.",z({1:1}),["Marouane !!! 😭","Bon, t’as raison : elles sont bonnes."]]]},
+{pre:["Yanyaka vient de voler la plus grosse mangue 😤","Il dit qu’elle était sur SON arbre. Il a 9 ans et un avocat imaginaire."],ch:[["On la lui reprend, on est deux contre un !",z({0:1}),["Armée du manguier, en avant !","(Yanyaka s’est enfui avec la mangue)"]],["Laisse-le, on partage les petites.",z({0:1}),["T’es trop gentil 🥹","C’est pour ça qu’on est amis."]],["Je t’offre la mienne.",z({0:2}),["Quoi ?? Toute la mangue ?","T’es mon héros. (je dirai à personne)"]]]},
+{pre:["Marouane, j’ai une idée de génie 💡","On fait un contrat. Si à 30 ans on est célibataires, on se marie.","J’ai un feutre. Tu signes ici.","(Maman dit que je suis trop petite pour un contrat mais elle sait pas)"],ch:[["Je signe. Avec mon vrai nom et ma plus belle écriture.",z({0:2,12:1}),["Marouane + Kim = 🥭","Le contrat est signé. Je le garde dans ma boîte secrète."]],["30 ans ?? C’est dans 100 ans, ok je signe 😂",z({0:1}),["Ahaha. Signé.","Je le mets sous mon matelas."]],["Je veux une clause : tu me donnes la moitié de tes mangues.",z({0:1}),["Accordé. Clause ajoutée.","Mais tu portes mon cartable. Pour toujours."]]]},
+{pre:[{d:"Vendredi, 23h47"},"Marouane t’es réveillé ??","URGENCE NIVEAU 10","📷 [photo : un gâteau complètement effondré]","C’est pour l’anniversaire de ma tante demain. On dirait un pneu crevé 😭"],
+ch:[
+{t:"Donne l’adresse, j’arrive avec les pompiers 🚒",s:[1,0,0,0],a:["HAHAHA 😂😂","Les pompiers vont juste le manger","Heureusement que t’es là toi"]},
+{t:"Achète-en un et dis que c’est toi. Comme la tarte de 2009 😎",s:[1,0,0,0],a:["Tu avais juré de ne plus JAMAIS en parler 😤","…mais bon, ça avait marché 😂"]},
+{t:"Kim il est 23h47, mon lit et moi on a une relation sérieuse 😴",s:[0,0,0,2],a:["Wow. Ton lit passe avant moi","Ok, je me débrouille 🙄"]},
+{t:"Sans moi t’es perdue, comme toujours. Heureusement que je suis là 😌",s:[0,0,1,0],a:["Pff, prétentieux 😂","…mais c’est vrai que t’es toujours là"]}]},
+{pre:["Sinon j’ai une question sérieuse","Un collègue, Mikil, m’invite à un concert samedi","Il est gentil, il fait de la muscu, il a une barbe de… de quelqu’un qui a une barbe quoi 😭","J’y vais ?"],
+ch:[
+{t:"Vas-y ! Mais s’il te manque de respect, je lui apprends la politesse 😤",s:[1,0,0,0],a:["Mon garde du corps 🥹","Il fait deux têtes de plus que toi, Marouane","…je rigole. Merci."]},
+{t:"Cool, amuse-toi bien 👍",s:[0,2,0,0],a:["Oh. Ok 👍","Je pensais que tu aurais un avis…"]},
+{t:"Mikil ? Celui qui met des lunettes de soleil dans le bus ? Je l’ai déjà vu faire un truc pas net.",s:[0,0,2,0,0,1],a:["Sérieux ?? Quel genre de truc ?","Bon… je vais faire attention 😬"]}]},
+{pre:[{d:"Samedi"},"📷 [photo : deux enfants devant un manguier, l’un a perdu ses dents de devant]","Je viens de retrouver ça chez maman 😭","Toi à 9 ans, on dirait un vampire qui a perdu un combat","Tu te souviens de la promesse du manguier ? « Si à 30 ans on est célibataires, on se marie »"],
+ch:[
+{t:"Je m’en souviens très bien. J’ai même gardé le contrat. Signé au feutre.",s:[2,0,0,0,0,0,0,0,0,0,0,0,1],a:["Attends… tu l’as VRAIMENT gardé ?? 🥺","C’est mignon. Très mignon.","(je ne rougis pas, c’est la chaleur)"]},
+{t:"Lol on était des gamins 😂 j’espère que tu comptes pas là-dessus",s:[0,3,0,0],a:["Haha oui 😂 bien sûr que non","Quelle idée ahah","…"]},
+{t:"Évidemment que je m’en souviens. C’est toi qui oublies tout… même moi, parfois.",s:[0,0,2,0],a:["Quoi ? Mais non, je t’oublie pas !! 😟","Désolée si je suis distraite en ce moment…"]}]},
+{pre:["Tu sais ce que je me demande des fois ?","Pourquoi toi et moi on n’a jamais… enfin tu vois","Pourquoi on est restés juste amis.","(réponds pas si ça te gêne 🙈)"],
+ch:[
+{t:"Moi aussi je me le demande. Souvent.",s:[2,0,0,0],a:["…","Marouane ?","Mon cœur fait un truc bizarre là 😳"]},
+{t:"Parce que t’es comme ma petite sœur 😂",s:[0,3,0,0],a:["Ah. Ta sœur. 🙂","Ok. Très clair.","(pourquoi ça me fait un truc dans la poitrine…)"]},
+{t:"Parce que personne ne te comprend comme moi. Les autres te décevront. Moi, jamais.",s:[0,0,2,0],a:["Tu as raison… tu es le seul qui me connaît vraiment.","Je sais pas ce que je ferais sans toi 🥺"]}]},
+{pre:["Chose très sérieuse, tu me promets de pas rire ?","Mon rêve secret : ouvrir ma pâtisserie. Avec un manguier devant 🥭","Je l’appellerais « Chez Kim ». Ou « Le Pneu Crevé », pour le marketing.","Dis-moi franchement, t’en penses quoi ?"],
+ch:[
+["Je crois en toi à 100 %. Je serai ton premier client. Et ton goûteur officiel.",[2,0,0,0,1,0,0,0,0,0,0,0,1],["Tu es la seule personne qui me dit ça sans rire 🥹","Goûteur officiel. Je note. Salaire : un gâteau raté par semaine."]],
+["Le Pneu Crevé 😂 Sérieusement, c’est un beau rêve, mais difficile, non ?",[0,1,0,0],["Ouais… tu as sans doute raison.","Je rêve trop, comme d’habitude 😅"]],
+["Tu vends mieux tes gâteaux ratés qu’autre chose. Reste dans ton job, c’est plus sûr.",[0,0,2,0,-1],["Hum. Tu penses vraiment ça ?","Tu as raison… je suis pas sûre d’être assez bien.","Merci de me dire la vérité."]]]},
+{pre:[{d:"Samedi, 22h13"},"Marouane, Mikil est super sympa au concert 😅","Il vient de dire : « on va chez moi finir la soirée ? »","Je fais quoi ?? Dis-moi, tu es mon cerveau"],
+ch:[
+{t:"Dis non. Je t’attends devant chez toi avec un kebab. Sauce blanche 🌯",s:[2,0,0,0,0,0,0,0,0,0,0,0,1],a:["Un… kebab ?","Tu sais comment me parler toi 😂","J’arrive. Je dis à Mikil que j’ai une urgence kebab."]},
+{t:"Fais ce que tu veux, t’es grande.",s:[0,0,0,3],a:["Ok…","Si tu t’en fiches, alors j’y vais.","Bonne nuit Marouane."]},
+{t:"Fais attention à toi et écris-moi en rentrant 🙂",s:[0,2,0,0],a:["Oui papa 😂","Je t’écris en rentrant."]},
+{t:"N’y va pas. Il m’a dit des trucs sur toi que je peux pas répéter.",s:[0,0,2,0,0,1],a:["Quoi ?? Des trucs sur MOI ??","Ok je rentre, merci de m’avoir prévenue…"]}]},
+{pre:S=>[{d:"Dimanche"},S[3]>=3?"Hier je suis allée chez Mikil. On a regardé un documentaire sur les pandas. Rien d’autre (je précise, tu me connais 😂)":"Hier soir je suis rentrée seule. J’ai mangé trois brochettes et pleuré devant une pub de yaourt.","Bon. Mon cousin se marie samedi prochain. 400 invités, 3 DJ, ma tante en mode générale.","Mikil m’a proposé d’être son +1. Mais je voulais te demander à toi d’abord 👀","Tu viens ?"],
+ch:[
+["Je viens. Costume, cravate, et un discours improvisé de 12 minutes 🕴️",[2,0,0,0],["HAHAHA le discours de 12 minutes 😂","Tu me sauves. Ma tante m’a déjà fait 3 propositions de mariage… avec des inconnus."]],
+["Vas-y avec Mikil, j’ai un truc ce jour-là.",[0,1,0,2],["Ah. D’accord.","Pas de souci, ça me fait plaisir pour lui.","(non)"]],
+["Je viens. Mais Mikil, je le surveille 😈",[0,0,1,0],["Marouane, c’est un mariage, pas une enquête de police 😂","Mais ok, viens."]]]},
+{h:"Chapitre 3 — 2025 : Le mariage de la cousine",pre:[{d:"Vendredi soir"},"📷 [photo : deux robes sur un lit]","La jaune moutarde ou la verte ?","La jaune me fait ressembler à un taxi. La verte à un sapin de Noël.","Tranche, Marouane. Le pays compte sur toi."],
+ch:[
+["Jaune. Un taxi, c’est utile. Et tu arriveras à l’heure.",[1,0,0,0],["Ahahah 😭 Ok, taxi alors.","Tu me connais mieux que ma mère."]],
+["Verte. Mikil a dit qu’il adorait le jaune, évite de lui faire plaisir 😏",[0,0,1,0],["Tu lui as parlé de ma robe ??","Bon, verte alors… je suppose."]],
+["Les deux, une par heure. Tu feras sensation.",[1,1,0,0],["Génial, je vais m’habiller en feu tricolore 🚦","Merci de ton soutien, vraiment."]]]},
+{pre:[{d:"Samedi, 21h40 — au mariage"},"Je suis aux toilettes. Je me cache.","Ma tante m’a demandé devant tout le monde : « Alors ma chérie, tu te maries quand ? »","J’ai répondu « bientôt ». BIENTÔT. Pourquoi j’ai dit bientôt","Mikil me cherche partout avec un plateau de beignets. Je crois qu’il m’aime vraiment 😭",{y:"Frère, c’est LE moment. Dis-lui que Mikil a déjà une copine. Elle te croira, elle te croit toujours."}],
+ch:[
+["Écouter Yanyaka : « Mikil a déjà une copine, je l’ai vu hier. »",[0,0,3,0,0,1],["QUOI ??","Je vais lui demander. Merci de m’avoir prévenue…","(elle a l’air blessée)"]],
+["Ignorer Yanyaka. Écrire : « Sors des toilettes. On danse, comme à 10 ans. »",[2,0,0,0],["Comme à 10 ans… sur la chanson des mangues ?? 🥭","J’arrive. Prépare tes pas de crabe."]],
+["« Reste cachée, je t’envoie des snacks par la fenêtre. »",[0,1,0,1],["Tu es le meilleur copilote du monde 😂","Mais je vais pas pouvoir me cacher toute la soirée…"]]]},
+{pre:[{d:"Samedi, 23h20"},"J’AI ATTRAPÉ LE BOUQUET 💐","Tout le monde me regarde. Mikil sourit. Toi tu m’as regardée aussi. Ça veut dire quoi ??","J’ai envie de disparaître dans le gâteau de mariage."],
+ch:[
+["Respire. Et si on s’échappait manger des brochettes ? Juste toi et moi.",[2,0,0,0],["Tu proposes une fugue gastronomique 😂","Rendez-vous derrière le buffet."]],
+["Bravo ! Le prochain mariage, c’est le tien 😂",[0,2,0,0],["Haha oui bien sûr 😅","Rigole… ça va être drôle."]],
+["Je rentre, j’ai mal à la tête 🤕",[0,0,0,2],["Ah ? T’étais là il y a 5 minutes.","Bon… rentre bien."]]]},
+{pre:[{d:"Dimanche, 1h12"},"Mikil vient de me demander d’être sa copine. Devant le poulet DG.","Je lui ai dit que j’avais besoin de réfléchir.","Sois honnête avec moi, Marouane. Vraiment.","Tu penses quoi de Mikil ? Et… de moi ?"],
+ch:[
+["Mikil est un bon gars. Et toi… tu es la personne que j’aime. Depuis toujours.",[3,0,0,0],["…","J’ai besoin de m’asseoir. Je suis déjà assise. Je m’assois encore plus.","Moi aussi, je ressens des trucs. Je te réponds bientôt, promis."]],
+["Mikil est parfait pour toi. Fonce. Moi je reste ton meilleur ami 🙂",[0,3,0,1],["Ah. Ok.","Tu es sûr ?","Je suppose que oui alors…"]],
+["Dis-lui non. Il n’est pas fait pour toi. Fais-moi confiance, je te connais mieux que lui.",[0,0,2,0],["Tu me connais mieux que personne, c’est vrai.","Mais c’est ma décision. Je vais y réfléchir."]]]},
+{h:"Chapitre 4 — 2026 : Le départ",pre:S=>[{d:"Lundi"},"J’ai une nouvelle. Assieds-toi.","Une grande pâtisserie à Lyon m’a acceptée pour un stage de 6 mois. Mon rêve. Le « Pneu Crevé » va devenir une vraie boutique 😭","Mais je pars dans 10 jours.",S[4]>0?"Tu m’avais dit que tu croyais en moi. Alors je t’appelle en premier.":"Je sais que tu doutais un peu. Mais je me lance quand même.","Dis-moi quelque chose."],
+ch:[
+["Je suis fier de toi. Vas-y. Et je viens te voir avec un kebab. Sauce blanche.",[2,0,0,0,1,0,0,0,0,0,0,0,1],["Je pleure.","Je pleure dans un kebab imaginaire 😭❤️"]],
+["Lyon ?? Et moi, je fais quoi ici sans toi ?",[0,0,2,0],["Oh… je t’abandonne ?","Je vais réfléchir. Peut-être que c’est trop tôt."]],
+["Ah. Ok. Cool.",[0,1,0,2],["C’est tout ?","Je pensais que tu serais plus… enfin.","Bon. Je te laisse."]]]},
+{pre:S=>[{d:"Mardi"},S[5]>0?"Mikil est venu me voir. Il m’a montré ses ordonnances : il a une photophobie. Il porte des lunettes de soleil parce que la lumière lui fait mal aux yeux.":"Mikil est venu me voir. Il m’a expliqué que ses lunettes de soleil, c’est à cause d’une photophobie. Il en a honte.",S[5]>0?"Il m’a dit que tu lui avais fait une réputation de « gars louche ». Tu m’avais dit qu’il faisait un truc pas net. C’est quoi cette histoire, Marouane ?":"Il m’a dit que tu es le seul à ne s’être jamais moqué de lui. Il voulait te remercier.","Dis-moi la vérité."],
+ch:[
+["J’ai menti. J’étais jaloux. Je suis désolé, Kim. Je le dirai à Mikil moi-même.",[2,0,-3,0],["…Merci d’avoir été honnête.","Ça fait mal. Mais c’est courageux.","On en reparle plus tard."],{c:S=>S[5]>0}],
+["C’est un malentendu, il a mal compris 😅",[0,0,2,1],["Un malentendu ?","Marouane…","Je te crois pas."],{c:S=>S[5]>0}],
+["Il ment, il veut te monter contre moi.",[0,0,3,0],["Tu vas trop loin.","Je t’en prie, arrête."],{c:S=>S[5]>0}],
+["Je lui offrirai une paire de lunettes de soleil pour son anniversaire 😂",[1,0,0,0],["Ahah, tu es incroyable.","Il va adorer."],{c:S=>S[5]===0}],
+["Il est sympa. Mais j’ai une vérité à te dire à toi aussi…",[2,0,0,0],["Quelle vérité ?","Dis-moi, je t’écoute 😳"],{c:S=>S[5]===0}]]},
+{pre:[{d:"Vendredi, la veille du départ"},{y:"Frère, dernière chance. Dis-lui qu’elle va échouer là-bas, qu’elle se fera avoir par des gens bizarres. Elle restera, comme prévu."},"Marouane, tu es là ? Tu écris plus…"],
+ch:[
+["Écouter Yanyaka : « Lyon, c’est dangereux, tu vas revenir en pleurant. »",[0,0,3,0],["Tu veux que je renonce à mon rêve ?","Je ne sais plus qui est mon ami, ici."]],
+["Bloquer Yanyaka : « J’ai pas besoin de tes plans, frère. »",[1,0,-2,0],["Il t’a conseillé quoi ??","Tu as bien fait de ne pas l’écouter."]],
+["Ignorer Yanyaka et finir le gâteau pneu crevé 🥧",[1,0,0,0],["Tu manges mon gâteau ?? 😂","Gourmand."]]]},
+{pre:[{d:"Vendredi, 22h"},"📷 [photo : le gâteau refait, parfait]","Ma tante dit qu’il est digne d’un mariage royal. Mais moi je pense à autre chose.","Demain à 7h, je prends le train. Je ne sais pas quand je reviens.","Pas de blagues. Dis-moi ce que je suis pour toi."],
+ch:[
+["Tu es la fille que j’aime depuis le manguier. Viens, on essaie. Même à distance.",[0,0,0,0],["…"],{}],
+["Tu es ma meilleure amie. Pars, réussis, et on reste comme avant.",[0,2,0,0],["…"],{}],
+["Reste. Lyon, c’est trop risqué. Tu as besoin de moi ici.",[0,0,3,0],["…"],{}],
+["Je t’attendrai. Écris-moi tous les jours. On verra à ton retour.",[1,0,0,0],["…"],{}]]},
+{h:"Chapitre 5 — 2030 : Le contrat",pre:[{d:"Mars 2030"},"Marouane. J’ai 29 ans et 364 jours 😳","Quatre ans de vocaux, trois visites, et toujours aucun mariage 😂","Ma pâtisserie marche : « Le Pneu Crevé » a même un article dans le journal.","Tu en penses quoi, toi, de tout ça ?"],ch:[["Je suis fier de toi. Le Pneu Crevé méritait un article.",z({0:1}),["Tu es mon premier fan. Et mon plus fidèle client.","(je te fais une ristourne de 3 %)"]],["Pff, un article, c’est pas le Prix Nobel 😏",z({1:1}),["Aïe. Merci du soutien…","Je te mets un gâteau sans glaçage."]],["Tu devrais revenir. La boutique ici serait plus simple.",z({2:2}),["Revenir ? Pour quoi faire, exactement ?","Je suis bien ici, Marouane."]]]},
+{pre:["📷 [photo : la vitrine du Pneu Crevé, avec un manguier en pot]","Un client m’a demandé : « C’est qui, le Marouane sur la photo derrière le comptoir ? » 😂","J’ai répondu : « un ami d’enfance ».","…et je me suis sentie bizarre."],ch:[["Ami d’enfance… et un peu plus, non ?",z({0:2}),["Un peu plus… ?","Marouane, tu me mets le cœur à l’envers."]],["Normal. Ami d’enfance, c’est presque un meuble 😂",z({1:2}),["Oui… un meuble. Super.","(je me tais)"]],["Dis-lui que j’étais beau à l’époque.",z({0:1}),["Tu avais une dent en moins.","Mais oui, très beau 😂"]]]},
+{pre:[{d:"Mercredi, 22h30"},"J’ai croisé Mikil et Lucia au marché. Ensemble. 😳","Ils se tenaient la main. Ils ont ouvert une boutique de lunettes : « Solaire & Romantique ».","Le monde est petit. Et bizarre."],ch:[["Je suis content pour eux. Ils méritent d’être heureux.",z({0:1,7:1,6:1}),["Moi aussi.","Le bonheur arrive à ceux qui osent."]],["Mikil avec Lucia ? Il n’a pas peur du soleil mais des filles 😂",z({1:1}),["Marouane !!","Sois gentil."]],["Et nous, on en est où ?",z({0:2}),["…","Demain, 10h, au manguier. Je te dirai."]]]},
+{pre:[{d:"Jeudi, la veille"},"Demain j’ai 30 ans. Le contrat arrive à échéance.","Ma tante appelle ça « le jour du jugement des mangues » 😭","Tu viens, hein ? Au manguier. 10h."],ch:[["J’y serai à 7h. Avec le contrat. Et du kebab.",z({0:2}),["À 7h ?? Il n’y aura que les fourmis.","Mais ok. Je viendrai tôt."]],["Je ne sais pas si je serai disponible…",z({3:1}),["Ah. D’accord.","Je comprends. Ou pas."]],["Je viendrai. Mais ne parlons pas de contrat.",z({1:1}),["Pourquoi ?","Tu as peur, c’est ça ?"]]]},
+{pre:[{d:"Vendredi, 10h — au pied du manguier"},"📷 [photo : le manguier, le vieux contrat plié dans sa main]","Voilà. On y est.","30 ans, célibataires, et un arbre qui nous regarde.","Dis-moi ce que tu veux. Honnêtement."],ch:[["Kim, je t’aime. Depuis 2009. Le contrat est toujours valable ?",z({}),["…"],{f:"a"}],["Tu es ma meilleure amie. Je suis fier de toi, c’est tout.",z({1:2}),["…"],{f:"b"}],["Reste ici avec moi. Tu as besoin de moi.",z({2:3}),["…"],{f:"c"}],["Je t’ai attendue. Prenons le temps, un train à la fois.",z({0:1}),["…"],{f:"d"}],["Il faut que je te dise… Lucia m’attend. Je me suis trompé de fille 🌸",z({}),["…"],{f:"e",c:S=>S[6]>=3}],["Désolé Kim, Audrey et moi, on s’est fiancés ❤️",z({}),["…"],{f:"f",c:S=>S[10]>=3}],["Atikou m’appelle : GTA 6 sort ce soir. Désolé, je dois y aller 🎮",z({}),["…"],{f:"g",c:S=>S[11]>=6}],["Kim… quelqu’un d’autre mérite que je coure vers elle : Kaguya 🌙",z({}),["…"],{f:"k",c:S=>S[15]>=5}]]}
+];
+const N=NS.map(n=>({...n,ch:n.ch.map(c=>Array.isArray(c)?{t:c[0],s:c[1],a:c[2],...(c[3]||{})}:c)}));
+N[4].h="Chapitre 2 — 2024 : Le gâteau raté";
+function ending(last){
+ const[L,F,M,R,U,,Lb,Mb,Yc,Lh,Au,At,Kk,Fa,Ig]=S;
+ if(last==="p")return"pred";if(last==="i"||Ig>=7)return"ghost";
+ if(last==="k")return"kag";if(last==="l")return"bre";if(last==="m")return"nao";if(last==="n")return"chl";if(last==="f")return"aud";if(last==="g")return"gta";
+ if(M>=8||(M>=5&&Yc>=4))return"sec";if(M>=5)return"alone";
+ if(Lh>=2)return"hurt";if(last==="e")return"luc";
+ if(R>=5)return"bad";
+ if(last==="b"&&Mb>=3)return"trio";
+ if(last==="a"&&L>=14)return U>0?"true":"good";
+ if(last==="d"&&L>=9)return"dist";
+ return"fz";
+}
+const C="📷 [photo : le contrat d’enfant « Marouane + Kim = 🥭 »]";
+function script(k,last){
+ if(k==="pred")return["Marouane, Stazie est ma petite cousine. Elle a 15 ans.","Elle m’a montré vos messages. « Notre secret »… sérieusement ?","Ses parents ont tout signalé.","Ne me contacte plus. Jamais.","Kim t’a bloqué. Stazie II aussi. La plateforme aussi."];
+ if(k==="bre")return["Marouane, tu travailles pour Brenda ??","Brenda : « Mon assistant personnel, 7h-23h, pause mangue incluse. »","📷 [photo : toi, cinq valises et un costume trop grand]","Je suis… fière. Ou pas. Je ne sais plus.","Kim a réagi avec 🥲"];
+ if(k==="nao")return["Marouane, tu pars en tournée ??","Naomie : « Il porte mes amplis avec une grâce divine. »","📷 [photo : toi, trois amplis et un sourire fatigué]","Son single « Marouane, l’homme invisible » est numéro 1.","Kim a mis ❤️ sur le single. Pas sur toi."];
+ if(k==="chl")return["Marouane… Chloé vient de me répondre.","Chloé : « Test terminé. Il a accepté de boire un verre en cachette. »","Je t’avais fait confiance.","Chloé te doit rien. Toi, tu lui dois la facture : 25 000 francs.","Kim vous a bloqué. Chloé aussi (par solidarité)."];
+ if(k==="aud")return["Marouane ? Pourquoi Audrey m’appelle « maman Brice » ??","Audrey : « Bébé, j’ai besoin de 300 000 pour le mariage 💍 »","📷 [pièce d’identité : un homme de 44 ans, moustache, nom : Gérard]","Audrey a supprimé son compte. Ton compte en banque aussi, apparemment.","Je t’avais dit de faire attention."];
+ if(k==="gta")return["C’est quoi ce bruit ? Tu as lancé GTA ?","Atikou : « Frère, on vient de voler un hélico à la mission 1 »","Deux célibataires qui jouent à GTA 6 le jour de leurs 30 ans… et moi je suis ici, devant le manguier.","Atikou : « Et on est HEUREUX. SIX SEVEN. »","Kim a réagi avec 💀"];
+ if(k==="kag")return["Marouane… 🥹","Kaguya : « Le premier qui avoue perd. J’ai perdu depuis des mois. »","Kim : « Rends-moi mes mangues. Je suis heureuse pour toi. Vraiment. »","Kaguya : « Rendez-vous au manguier. Apporte l’honnêteté. »"];
+ if(k==="ghost")return["Marouane ?","Marouane ??","…d’accord.","Kim a quitté la discussion."];
+ if(k==="luc")return["Marouane, il est 21h, tu es où ?","Lucia vient de poster une photo de vous deux au café 📷","Tu souris. Vraiment. Ça fait longtemps que je t’ai pas vu sourire comme ça.","Je suis… contente pour toi. (presque)","Prends soin d’elle. Et envoie-moi des cookies 🍪","Lucia : « Il m’a offert un café. Il a dit que c’était sa meilleure idée de l’année 🌸 »"];
+ if(k==="hurt")return["Marouane. Lucia vient de m’écrire.","Elle m’a montré vos messages. Les ❤️, les cookies, et puis… rien.","Tu l’as menée en bateau pendant des semaines ?","Je ne veux pas d’un mec qui joue avec les gens.","Lucia et moi, on va prendre un café. Sans toi.","Vous avez été retiré de la discussion."];
+ if(k==="trio")return["Marouane, Mikil m’a tout raconté… vous êtes devenus amis ?? 😭","Il dit que tu es le seul à qui il peut parler de ses lunettes.","Alors voilà mon plan : on est trois. Moi, toi, Mikil.","Une pâtisserie : « Le Pneu Crevé & Fils ».","Mikil : « Je fais les éclairs, tu fais les blagues. »","Marouane a rejoint le groupe « Les trois mousquetaires 🥖 »"];
+ if(k==="good")return["…","Moi aussi. Depuis le manguier. Depuis TOUJOURS.","On est deux idiots 😭","Le contrat au feutre est toujours valable ?",C,"Valable à vie. Avec une clause kebab.","Je pars demain. Mais je reviens. Pour toi.","Je serai à la gare à 6h50. Avec la sauce blanche 🌯❤️"];
+ if(k==="true")return["…","Moi aussi. Depuis le manguier. Depuis TOUJOURS.","Et tu as cru en moi quand personne d’autre n’y croyait.",C,"Valable à vie. Avec une clause kebab.",{d:"Un an plus tard"},"📷 [photo : une vitrine « Le Manguier — pâtisserie de Kim & Marouane »]","Premier client : toi. Goûteur officiel : toi.","Salaire : un gâteau raté par semaine 🥭❤️"];
+ if(k==="dist")return["Marouane… 🥺","D’accord. À distance, avec un train de 4 heures entre nous.","Un vocal chaque soir. Un kebab par la poste le dimanche (je sais que c’est impossible).","Je reviens dans 6 mois. Garde le contrat du manguier au chaud.","Marouane + Kim = 🥭 (version TGV) 🚄❤️"];
+ if(k==="bad")return["Marouane, avant que tu dises quoi que ce soit…","Mikil et moi, on est ensemble. Il vient à Lyon avec moi.","Il a appris à faire des éclairs en une semaine. Un homme parfait.","Toi tu aurais fait 40 blagues 😂","Tu seras mon témoin, hein ?","Marouane est en train d’écrire…","(Marouane a supprimé le message)"];
+ if(k==="alone")return["Marouane… je crois que j’ai besoin de partir seule.","Tu m’as dit des choses sur Mikil, sur Lyon, sur moi… et j’ai commencé à douter de tout.","Je ne sais plus si c’est moi qui décide, ou toi.","Je vais à Lyon sans toi. Prends soin de toi.","Marouane est en train d’écrire…","Kim a mis la conversation en sourdine 🔕"];
+ if(k==="fz")return[...(last==="a"?["Oh Marouane… 🥺","Je t’aime très fort. Mais comme un frère."]:["Merci d’être là, Marouane 😊","Je te promets d’envoyer des photos de gâteaux."]),"T’es mon meilleur ami, tu le sais ❤️","Mon frère de cœur 🥰","D’ailleurs, ma copine Sandra a un cousin célibataire. Je te le présente ?","Marouane a réagi avec 👍","Marouane est en train d’écrire…","Marouane est en train d’écrire…"];
+ return["Je… 😶","Attends. Yanyaka vient de m’envoyer un truc.","Yanyaka : « Frère, ton Plan Kim était dans le groupe de la famille, pas dans tes notes 💀 »",{n:["📝 PLAN KIM (ne pas montrer)","1. Toujours dispo : qu’elle n’ait besoin que de moi.\n2. Inventer des défauts à Mikil (lunettes = « louche »).\n3. Lui faire douter de son rêve.\n4. Lui faire croire qu’elle est perdue sans moi.\n5. Garder le contrat du manguier « comme preuve ».\n6. Attendre qu’elle dise oui.\nDébut du plan : 2009 🥭"]},"Depuis 2009 ???","Mikil, c’était un mensonge. Mes doutes sur mon rêve, un mensonge.","J’ai passé des heures à me demander ce que j’avais de mal.","Tu me manipulais depuis le début.","Je t’aimais bien, tu sais. Mais pas comme ça.","Kim a quitté la discussion."];
+}
+const TXT={good:["Fin — Le manguier tient sa promesse 🥭","Bonne fin : vous êtes ensemble."],true:["Fin parfaite — Le Manguier, pâtisserie 🥭","Amour et rêve réalisé : la meilleure fin."],dist:["Fin — L’amour à grande vitesse 🚄","Ensemble, mais à 4 heures de train."],bad:["Fin — Un autre que toi 💔","Mauvaise fin : Mikil a pris la place."],fz:["Fin — Frère de cœur 👍","Friendzone : un pouce levé, et c’est tout."],alone:["Fin — Besoin d’air 🌬️","Elle part seule : trop de doutes semés."],sec:["Fin secrète — Le plan Kim 🕵️","La vérité sur ce que tu manigançais depuis 2009."]};
+function T(s){s=s.replace(/Marouane/g,P);for(const a in FLP)s=s.split(a).join(FLP[a]);return s}
+function clock(){const x=((clk%1440)+1440)%1440;if(Math.random()>.55)clk++;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")}
+function setT(h,m){clk=h*60+m}
+const back=document.getElementById("back"),list=document.getElementById("list"),toast=document.getElementById("toast"),prof=document.getElementById("prof"),ov=document.getElementById("ov"),hd=document.getElementById("hd");
+const hav=document.getElementById("hav"),hn=document.getElementById("hn"),me=document.getElementById("me");
+function el(tag,txt,cls){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}
+const nm=a=>a.map(n=>({...n,ch:n.ch.map(c=>Array.isArray(c)?{t:c[0],s:c[1],a:c[2],...(c[3]||{})}:c)}));
+const SN={
+yan:[{pre:["Frérot, alors cette nuit avec Kim ? 👀","Je te rappelle ma méthode infaillible : toujours dispo, jamais direct. La technique de l’araignée 🕷️","Tu veux mon aide ?"],ch:[["Ton aide ? Tu as déjà raté trois mariages. Les tiens.",z({}),["Aïe 💀","Mais c’est vrai. Cherche pas."]],["Dis-moi tout, maître araignée 🕷️",z({2:1,8:2}),["Étape 1 : toujours répondre vite.","Étape 2 : jamais dire « je t’aime ». Dis « ça va ? » avec un regard intense."]],["Merci Yanyaka, mais je vais être honnête avec elle.",z({8:-1}),["Honnête ?? T’es malade.","Bon, si tu veux perdre 😂"]]]},
+{pre:["Elle a liké ta photo ?? C’est un signe. Ou un clic raté.","Mon conseil : dénigre Mikil, discrètement. Ou réponds avec 3h de retard, ça la rend folle."],ch:[["Répondre à 4h du matin ? Je prends.",z({3:1,8:2}),["Génie. Tu seras connu.","(personne n’a jamais testé)"]],["Yanyaka, t’es mon ami mais tu me fatigues 😂",z({8:-1}),["C’est ça, l’amitié.","Je te fatigue avec amour 💪"]],["Ok, mais juste pour rire.",z({8:1}),["Évidemment, pour rire.","(il note tout)"]]]},
+{pre:["Frère, j’ai un aveu : mes conseils, personne ne les a jamais suivis.","J’ai 0 réussite. Mon ex m’a bloqué sur 3 réseaux. Elle a changé de numéro, de ville et de prénom.","Un dernier conseil ?"],ch:[["Oui. Donne-moi ton dernier conseil.",z({2:1,8:2}),["Si elle part, fais en sorte qu’elle doute.","Voilà. Génie du mal 😈"]],["Bloque-moi aussi, comme ça on est quittes 😂",z({}),["Je te bloque avec tendresse.","(il ne l’a pas bloqué)"]],["Merci d’être mon pote. Vraiment.",z({8:-2}),["Oh… ok. Toi aussi.","Je pleure dans mon couscous 😭"]]]}],
+mik:[{pre:["Salut. Désolé de te déranger.","Kim m’a parlé de toi. Vous avez l’air proches.","Je ne veux pas la brusquer, mais elle est unique. Un conseil ?"],ch:[["Écoute-la sans l’interrompre. Et évite les beignets pendant les discours 😂",z({7:2}),["Les beignets, c’était mon plan B.","Merci, vraiment."]],["Je suis pas ton coach, Mikil.",z({}),["Compris. Désolé.","(il a l’air triste derrière ses lunettes)"]],["Offre-lui des fleurs en plastique. Elle déteste les vraies.",z({2:1,7:-1}),["Bizarre, mais OK.","Je note."]]]},
+{pre:["Kim parle d’un stage à Lyon. Je veux qu’elle réussisse, même si ça me fait mal.","Dis-moi franchement : tu l’aimes ?"],ch:[["Oui. Mais ça restera loyal : que le meilleur gagne.",z({0:1,7:2}),["Respect. Honnêtement.","Que le meilleur gagne. Ou celui qui cuisine le mieux."]],["Non. On est juste amis.",z({1:1}),["Ah ? J’avais un doute.","Bon, tant mieux alors."]],["Mikil, arrête de poser des questions 😅",z({7:1}),["Compris. Je me tais.","(il ne se tait pas)"]]]},
+{pre:["Je pars aussi à Lyon. En train. 4h, un siège à côté de Kim.","Tu veux venir ? J’ai prévu 6 sandwiches."],ch:[["Je viens ! On fera le trajet ensemble.",z({7:2,3:1}),["Super !","Je réserve une place… pour les sandwiches."]],["Non merci, je préfère la jalousie à distance.",z({7:1}),["Ahaha. Bien dit.","À la prochaine."]],["Tu me prends pour un chauffeur ?",z({7:-1}),["Désolé…","Je voulais juste être sympa."]]]}],
+luc:[{pre:["Coucou 🌸 C’est Lucia, de la fac.","Je sais que tu es occupé, mais j’ai deux places pour un concert de gospel. Tu veux venir ? 😳"],ch:[["Avec plaisir ! Mais je préfère ne rien promettre à personne.",z({6:1}),["Oh. D’accord.","C’est déjà beaucoup 🌸"]],["Désolé, j’ai un truc. Mais merci Lucia.",z({}),["D’accord ! Peut-être une autre fois 🙂","(elle ajoute un cœur, puis le supprime)"]],["Oui, avec plaisir ❤️",z({6:1,9:1}),["QUOI ?? OUI ?? 😭","Je mets mon plus beau pagne. Je suis prête."]]]},
+{pre:["J’ai fait des cookies pour toi. Ils sont… moyens 😅","Mais je voulais te voir sourire."],ch:[["Je les mange tous, même si ça me tue 😂",z({6:1}),["Je préfère que tu vives 😂","Merci d’exister."]],["Lucia, je dois être honnête : je suis amoureux d’une autre.",z({6:2}),["…","Ça fait mal. Mais merci de me le dire.","Tu es quelqu’un de bien."]],["Cool, garde-m’en deux ❤️",z({9:1}),["Deux ?? Je t’en fais dix 🥹","(elle a compris autre chose)"]]]},
+{pre:["Je t’ai vu avec Kim sur ses photos… vous avez l’air d’un couple de film 😅","Je suis jalouse, mais contente pour toi. Non. Jalouse."],ch:[["Lucia, tu es géniale. Je ne te mérite pas.",z({6:1}),["Arrête, tu vas me faire pleurer.","Tu es gentil."]],["Jalouse de quoi ? On est juste amis !",z({1:1,9:1}),["Ah bon ?","D’accord…"]],["Et si on se laissait une chance, toi et moi ?",z({6:2}),["Marouane… tu es sérieux ??","Je réfléchis. Mon cœur fait des claquettes 🌸"]]]},
+{pre:["Kim parle de partir en stage. Moi je reste. Je te demande rien.","Mais si un jour tu veux un café 🌸"],ch:[["Un café ce soir ? J’y vais en ami, mais j’y vais.",z({6:1}),["Je prends le chocolat chaud.","Ça me suffit déjà 🥹"]],["Je ne veux plus te blesser. Bonne chance, Lucia.",z({}),["Merci pour ta franchise.","Tu es un gars bien 🌸"]],["Lucia… tu es trop gentille pour moi.",z({1:1}),["Ah…","Je dis ça comme un compliment, hein ? 😅"]]]}],
+aud:[{pre:["Salut beau gosse 😘 Je suis Audrey.","Ton profil m’a intriguée. Je suis hôtesse de l’air, je voyage beaucoup. Et toi ?"],ch:[["Salut Audrey ! Je suis… flatté 😳",z({10:1}),["Tu es mignon quand tu rougis.","(je ne te vois pas, mais je sens)"]],["On se connaît ? Tu as eu mon numéro où ?",z({}),["Du destin ❤️","Et de ta mère. Non, je rigole."]],["Je suis déjà pris.",z({}),["Dommage… tu me plais.","On verra bien."]]]},
+{pre:["Ton sourire sur la photo… 😍","Je suis seule ce soir. On se voit ?"],ch:[["Pourquoi pas ! Quand ?",z({10:2}),["Dès que mon avion atterrit.","(il n’atterrit jamais)"]],["Je préfère discuter d’abord.",z({10:1}),["Tu es sérieux. J’aime.","Alors on discute."]],["Attends, tu es qui vraiment ?",z({10:-1}),["Une femme qui t’aime 🥰","Voilà."]]]},
+{pre:["Mon portefeuille a été volé à l’aéroport 😭","Tu peux me prêter 50 000 ? Je te rembourse."],ch:[["Envoyé ❤️ (Mobile Money)",z({10:3}),["Tu es un ange 😍","Je t’appelle bientôt. (elle ne t’appellera pas)"]],["Désolé, pas d’argent pour les inconnues.",z({10:-2}),["Ah. Je vois.","Tu n’as pas de cœur."]],["Montre-moi ta pièce d’identité.",z({10:-1}),["Tu doutes de moi ?? 💔","Je suis blessée."]]]},
+{pre:["Je pense à toi toute la journée.","Si tu me rejoins, on aura une belle vie. Il me faut juste 300 000 pour le billet 😘"],ch:[["Voilà, ma princesse.",z({10:3}),["Je t’aime ❤️","Je t’attends à l’aéroport. (promis)"]],["Audrey, je crois que tu me racontes des salades.",z({10:-3}),["Je suis offensée.","Bon… on va dire que c’est fini."]],["Je t’envoie un message vocal gratuit 😂",z({}),["Tu es radin.","Mais drôle."]]]}],
+ati:[{pre:["Yo ! T’as vu le dernier épisode de One Piece ? 🏴‍☠️","Luffy a dit « je serai le roi des pirates ». Toi, t’as dit quoi à Kim ? 😂"],ch:[["Rien. Je suis un PNJ dans ma propre vie.",z({11:1}),["Mdr mood.","Fais un DLC de ta personnalité."]],["Je suis un Zoro : je me perds même dans mes sentiments.",z({11:2}),["💀💀💀","Le meilleur.","Tu viens de gagner 200 points d’aura."]],["Atikou, t’as pas autre chose à faire ?",z({}),["Non. Je suis au chômage technique de la vie."]]]},
+{pre:["Mec, ta situation c’est un arc filler : 40 épisodes pour rien 😭","Naruto a mis 700 épisodes pour avouer. Toi, t’en es à combien ?"],ch:[["Je suis en mode Sasuke : silence et regard sombre.",z({11:2}),["Chidori sentimental 🔥","Fais gaffe, la fille va croire que tu es méchant."]],["Je suis un Goku : je ne comprends rien aux filles.",z({11:1}),["Même lui a eu deux fils.","Toi t’as eu un gâteau pneu crevé."]],["Je regarde Demon Slayer, pas Naruto.",z({}),["Traître.","Je te bloque. (non)"]]]},
+{pre:["ALERTE : GTA 6 arrive bientôt !!","Si on est célibataires à 30 ans, on y joue ensemble. Contrat ?"],ch:[["Contrat signé. Avec du feutre.",z({11:2}),["Le feutre ! Le même que Kim ??","Je te prends pour copilote."]],["J’ai déjà un contrat avec Kim 😅",z({}),["Mdr tu es déjà pris, désolé.","On fera Mario Kart à la place."]],["GTA ? Je préfère Zelda : au moins la princesse m’attend.",z({11:1}),["La princesse t’attend depuis 1986 😭","Respect."]]]},
+{pre:["T’as essayé le speedrun du « je t’aime » ? Any% sans glitch.","Moi j’ai le record : 0 réussite 😎"],ch:[["Donne-moi tes tips !",z({11:2}),["Tip 1 : ne jamais regarder dans les yeux.","Tip 2 : prier."]],["Je suis plus un jeu à histoire qu’un speedrun.",z({11:1}),["Un RPG de 80h.","T’as du courage."]],["Ton record est triste, Atikou 😂",z({11:1}),["Je sais. Je le porte comme une médaille."]]]},
+{pre:["Le jour J approche. Pokémon a eu 35 ans de plus et toi toujours rien 😂","Si ça tourne mal avec Kim, tu sais où me trouver : manette, canapé, chips."],ch:[["J’arrive avec les chips.",z({11:2}),["Frère. 🤝","Je t’attends avec Rockstar sur écran."]],["Je règle mes affaires d’abord.",z({}),["Ok. Je garde la manette au chaud."]],["Tu crois que c’est un jeu ?",z({11:-1}),["Oui. La vie, c’est un jeu mal optimisé.","Mais bon, tu as raison."]]]}],
+kag:[{pre:["…Bonjour. Je suis Kaguya.","Kim m’a dit que tu es honnête. J’ai testé 12 hommes. Aucun n’a avoué en moins de 3 mois."],ch:[["Honnête ? C’est peut-être ma seule qualité.",z({15:2}),["Intéressant. Très intéressant.","Continue."]],["Kim parle de moi ? 😳",z({15:1}),["Elle parle beaucoup.","Surtout de gâteaux."]],["Je préfère jouer : le premier qui avoue perd.",z({15:2}),["Hmm. Un adversaire à ma taille.","Je ne perdrai pas."]]]},
+{pre:["Je déteste les menteurs.","Et toi, tu mens parfois pour ménager les gens ?"],ch:[["Je dis la vérité. Même moche.",z({15:2}),["Courageux.","Et chiant. Mais courageux."]],["Je dis la vérité, mais avec un gâteau.",z({15:3}),["…","Ça… c’est mignon.","(Je ne l’avouerai pas.)"]],["Je mens un peu. C’est plus gentil.",z({15:-1}),["Dommage.","Je pensais mieux de toi."]]]},
+{pre:["Dernier test.","Si tu devais choisir entre gagner et être honnête ?"],ch:[["Honnête. Perdre avec dignité vaut mieux.",z({15:3}),["Tu viens de gagner. Sans le savoir.","Rendez-vous au manguier."]],["Gagner. Je m’excuserai ensuite.",z({}),["Réponse de menteur.","Je note."]],["Les deux : j’avoue quand je gagne 😏",z({15:2}),["Hmm. Pas bête.","Je te surveille."]]]}],
+fam:[{pre:["Maman : Tu as mangé ?","Papa : Quand est-ce que tu te maries ?","Tonton Joseph : Moi à ton âge j’avais 3 enfants et 2 motos."],ch:[["Oui maman, j’ai mangé 😂",z({13:1}),["Maman : Menteur. Je t’envoie du ndolé.","Papa : Mange avant de te marier."]],["Papa… pas aujourd’hui.",z({}),["Papa : Aujourd’hui, demain, ça fait 10 ans.","Maman : Laisse-le."]],["Tonton, tu avais 3 enfants et 0 diplôme.",z({13:-1}),["Maman : Respecte ton oncle !","Tonton Joseph : Mais il a raison, au fond."]]]},
+{pre:["Maman : Kim t’a appelé ? Elle est comme ma fille.","Papa : Il paraît qu’une fille nommée Lucia t’a envoyé des cookies.","Brayan (camarade) : Frère, la rumeur a fait le tour du quartier 💀"],ch:[["Mes cookies sont mes affaires 😅",z({13:1}),["Brayan : Ça sent le mariage.","Maman : Ça sent le beurre."]],["Brayan, tu es payé pour répandre des rumeurs ?",z({}),["Brayan : 500 francs le ragot.","Papa : Mon fils est riche en ennemis."]],["Maman, oui, Kim est ma meilleure amie.",z({13:1}),["Maman : Meilleure amie, hein… 😏","Papa : Sourire de maman = danger."]]]},
+{pre:["Maman : 📷 [photo : un vieux cahier avec « Marouane + Kim = 🥭 »]","Papa : On a trouvé ton contrat dans la boîte à souvenirs.","Maman : On ne dit rien. Mais on prie 🙏"],ch:[["Maman !! Vous avez fouillé mes affaires ??",z({13:1}),["Maman : Je suis ta mère. Je fouille.","Papa : Elle fouille aussi mon téléphone."]],["Gardez-le, il est précieux.",z({13:2}),["Maman : 🥹","Papa : Tu es un bon fils."]],["Brûlez-le. Non, gardez.",z({13:1}),["Maman : Il hésite, comme son père.","Papa : Je n’hésite jamais. (il hésite)"]]]}]
+};
+const REL={5:{ati:1},6:{fam:1},8:{aud:1},9:{ati:2},10:{yan:1},11:{luc:1,fam:2},12:{mik:1,aud:2},13:{yan:2,luc:2,ati:3},14:{aud:3},15:{mik:2,ati:4},16:{yan:3,luc:3,fam:3},17:{mik:3,luc:4,aud:4,ati:5},19:{kag:1},21:{kag:2},22:{kag:3}};
+const AV=[["😎","#2b4c7e"],["😂","#c26a00"],["🥭","#d98e00"],["🧢","#4b3a8f"],["🐱","#6a994e"],["🔥","#d62828"],["👑","#7b2cbf"],["🤡","#0077b6"]];
+const CH={yad:{n:"Kim",e:"🥭",c:"#f0b44c"},yan:{n:"Yanyaka",e:"🦊",c:"#c0562b"},mik:{n:"Mikil",e:"🕶️",c:"#2b4c7e"},luc:{n:"Lucia",e:"🌸",c:"#d65a8a"},aud:{n:"Audrey",e:"💋",c:"#b5179e"},ati:{n:"Atikou",e:"🎮",c:"#2a9d8f"},kag:{n:"Kaguya",e:"🌙",c:"#5e60ce"},fam:{n:"Famille",e:"👪",c:"#6c757d"}};
+const COM=[
+{yad:"Le caïd ! Je t’ai connu avec un rhume de 3 semaines 😂",yan:"Frère, tu as volé les lunettes de Mikil ? 😎",mik:"On a les mêmes lunettes ! Respect.",luc:"Trop classe 🌸"},
+{yad:"C’est ta tête quand tu manges des brochettes 😂",yan:"Tête de futur friendzoné, frère 💀",mik:"Un gars qui rit comme ça ne peut pas être mauvais.",luc:"Ton sourire me tue 🥺"},
+{yad:"Un manguier ?! Tu me rappelles la promesse exprès ??",yan:"Subtil comme un éléphant. Je valide.",mik:"Un fruit tropical… elle va adorer.",luc:"Pourquoi une mangue ? J’ai un doute 🌸"},
+{yad:"La casquette de 2009 ! Elle sent encore le feu de bois 😭",yan:"Casquette = mystère. Respect.",mik:"Belle casquette. Un style discret, j’aime.",luc:"Mignon avec la casquette 😳"}];
+const GEN={yad:"Nouvelle photo ? Tu as changé de tête !",yan:"Photo mystérieuse. Je valide.",mik:"Joli style.",luc:"Tu as l’air gentil 🌸",aud:"Mmh… beau profil 😏 (tu as un compte en banque ?)",ati:"Niveau d’aura : 9000 🎮",kag:"…(elle t’observe)",fam:"Maman : Pourquoi cette photo ? Tu as mangé ?"};
+const INT={yad:()=>S[0]-S[2],yan:()=>S[8],mik:()=>S[7],luc:()=>S[6]-S[9],aud:()=>S[10],ati:()=>S[11],kag:()=>S[15],fam:()=>S[13]};
+const THK={yad:["« Marouane est bizarre en ce moment… »","« Marouane est mon meilleur ami. Enfin… je crois. »","« Marouane me fait un truc dans le ventre. Chut. »"],yan:["« Il n’écoute jamais mes conseils. Ingrat. »","« Un bon pote, mais trop gentil, ça m’énerve. »","« Mon disciple. Bientôt, un monstre. »"],mik:["« Il me regarde comme si j’avais volé son goûter. »","« Un gars correct. Il aime Kim, c’est clair. »","« Mon meilleur ami caché. Je lui dois des sandwiches. »"],luc:["« Il m’a brisé le cœur. Les cookies étaient bons, pourtant. »","« Il est gentil. Trop. C’est ça, le problème. »","« Je crois que je l’aime encore plus. Ça va mal finir. »"],aud:["« Il pose trop de questions. Suspect. »","« Un client intéressant. »","« Ce gars est une mine d’or. »"],ati:["« Il ne comprend aucune référence. Un PNJ. »","« Un bon joueur. Niveau 12. »","« Mon duo pour GTA 6. Légendaire. »"],kag:["« Je ne le connais pas encore. »","« Il a de l’esprit. Je l’observe. »","« Il a gagné. Je ne l’avouerai jamais. »"],fam:["« Il ne répond jamais. On va appeler la police. »","« Il mange bien. Il se marie quand ? »","« Notre fils préféré. (Ne dis rien à ta sœur.) »"]};
+const ED={good:["LÉGENDE",["#f7971e","#ffd200"],"Vous avez avoué, elle a dit oui et tout le quartier a pleuré. Vous méritez ce manguier."],true:["GÉNIE",["#00c9ff","#92fe9d"],"Amour, pâtisserie, respect : vous avez tout réussi. C’est presque insupportable."],dist:["ROMANTIQUE FERROVIAIRE",["#43cea2","#185a9d"],"Vous aimez à 4 heures de train. Votre forfait data pleure, pas vous."],bad:["CUCK",["#434343","#000000"],"Elle est partie avec Mikil, l’homme qui a peur du soleil. Vous avez perdu contre des lunettes de soleil. Respect (non)."],fz:["LOOSER",["#7f7fd5","#86a8e7"],"Frère de cœur. Un pouce levé. Vingt ans de courage dépensés pour un « t’es mon meilleur ami »."],alone:["TOXIQUE",["#8e2de2","#4a00e0"],"Vous avez semé le doute chez celle que vous prétendiez aimer. Elle a pris le train sans vous. Bravo, Machiavel du dimanche."],sec:["MANIPULATEUR",["#ff416c","#ff4b2b"],"Un plan sur 20 ans, des notes détaillées, et Yanyaka vous a balancé. Même un méchant de série B ferait mieux."],hurt:["CASSEUR DE CŒURS",["#cb2d3e","#ef473a"],"Vous avez joué avec Lucia comme avec une manette. Elle a tout raconté. Personne ne vous rappellera."],luc:["GENTLEMAN",["#ff9a9e","#fad0c4"],"Vous avez enfin vu celle qui vous aimait. Il aura fallu cinq chapitres. Mieux vaut tard que jamais."],trio:["ROI DE L’AMITIÉ",["#f6d365","#fda085"],"Pas d’amour, mais des éclairs et deux potes. C’est déjà plus que la plupart des gens."],aud:["EBOULGA NJANKA",["#f12711","#f5af19"],"Vous avez cru à l’amour sur internet. Audrey s’appelle Gérard, a 44 ans et possède désormais votre argent. Les arnaqueurs vous remercient."],gta:["GAMER CÉLIBATAIRE",["#11998e","#38ef7d"],"Deux célibataires, un hélicoptère volé et zéro regret. Votre mère prie encore pour vous."],kag:["MAESTRO",["#fc00ff","#00dbde"],"Partie parfaite, vraie meilleure fin. Honnêtement, on est jaloux."],ghost:["FANTÔME",["#232526","#414345"],"Vous avez tout ignoré, même votre propre vie amoureuse. Vu à 14h02, jamais répondu. Pathétique."]};
+let NEND=0;
+let V={},act=null,av=0,inList=false,tmr,tsC=0;
+const vis=cv=>act===cv&&!inList;
+function ava(e,c,cls){const a=el("span",e,"av "+(cls||""));a.style.background=c;return a}
+function renderList(){list.innerHTML="";Object.values(V).filter(v=>v.open).sort((x,y)=>y.ts-x.ts).forEach(v=>{const c=CH[v.id],r=document.createElement("div");r.className="li";const t=document.createElement("div");t.className="t";t.append(el("b",c.n+" "+hm(v.id,v)),el("small",(v.lo?"✓✓ ":"")+T(v.last||"…")));const m=document.createElement("div");m.style.textAlign="right";m.append(el("time",v.tm||""));if(v.unread){m.append(document.createElement("br"),el("em",v.unread))}r.append(ava(c.e,c.c),t,m);r.onclick=()=>sw(v.id);list.append(r)})}
+function showList(){tab("msgs")}
+function sw(k){inList=false;toast.className="";act=V[k];act.unread=0;for(const j in V){const on=V[j]===act;V[j].box.style.display=on?"flex":"none";V[j].bb.style.display=on?"flex":"none"}const c=CH[k];["list","feed","fr","pf"].forEach(i=>document.getElementById(i).style.display="none");nav.style.display="none";hn.className="";chat.style.display=bar.style.display="";back.style.display="block";hav.style.display="";hav.textContent=c.e;hav.style.background=c.c;hn.textContent=c.n;st.textContent=act.typing?"écrit…":"en ligne";chat.scrollTop=chat.scrollHeight}
+back.onclick=showList;prof.onclick=()=>prof.style.display="none";
+hd.onclick=()=>{if(inList||!act)return;const k=act.id,v=INT[k]()-act.ign,l=v<=0?0:v<4?1:2;prof.innerHTML="";prof.append(el("b","💭 Ce que "+CH[k].n+" pense de toi"),el("div",T(THK[k][l])));prof.style.display="block"};
+let lt=0;function note(cv,txt){if(Date.now()-lt<4500)return;lt=Date.now();beep(880,.09);const c=CH[cv.id];toast.innerHTML="";const s=document.createElement("div");s.append(el("b",c.n),el("div",T(txt).slice(0,60)));toast.append(ava(c.e,c.c),s);toast.className="on";toast.onclick=()=>sw(cv.id);clearTimeout(tmr);tmr=setTimeout(()=>toast.className="",3800)}
+function mk(id,N){const box=document.createElement("div");box.className="box";const bb=document.createElement("div");bb.className="bb";chat.append(box);bar.append(bb);V[id]={id,box,bb,N,idx:0,lim:0,busy:false,open:false,unread:0,typing:false,ign:0,ts:0}}
+function bub(cv,txt,out,y){const d=document.createElement("div");d.className="m "+(out?"o":"i")+(y?" y":"");if(y)d.append(el("b","🦊 Yanyaka"));if(out)clk+=1+(Math.random()<.5?1:0);const tm=clock();if(vis(cv)||out)beep(out?600:880,.09);d.append(el("span",T(gx(txt,out,cv.id))),el("i",tm+(out?" ✓✓":"")));cv.box.append(d);cv.last=txt;cv.lo=out;cv.tm=tm;cv.ts=++tsC;if(vis(cv))chat.scrollTop=chat.scrollHeight;else if(!out){cv.unread++;note(cv,txt);if(inList){if(cur==="msgs")renderList();renderNav()}}}
+function btn(cv,t,fn,cls){const b=el("button",T(t),cls);b.onclick=fn;cv.bb.append(b)}
+async function say(cv,list_){
+ for(const m of list_){
+  if(typeof m==="string"||m.y){const x=m.y||m;cv.typing=true;if(vis(cv))st.textContent="écrit…";await sleep(650+x.length*22);cv.typing=false;if(vis(cv))st.textContent="en ligne";bub(cv,x,false,!!m.y)}
+  else if(m.d||m.c||m.s){const x=m.d||m.c||m.s;if(m.c)setT(7+Math.floor(Math.random()*4),Math.floor(Math.random()*60));else if(m.d){const q=/(\d{1,2})h(\d{2})?/.exec(x);if(q)setT(+q[1],+(q[2]||0));else setT(9+Math.floor(Math.random()*13),Math.floor(Math.random()*60))}cv.box.append(el("div",x,m.c?"ch":"sep"));if(vis(cv))chat.scrollTop=chat.scrollHeight;if(m.c)await sleep(1400)}
+  else if(m.k){cardK(cv,m.k)}
+  else if(m.fx){m.fx()}
+  else if(m.n){await sleep(900);const d=document.createElement("div");d.className="note";const p=el("div",T(m.n[1]));p.style.whiteSpace="pre-line";d.append(el("b",T(m.n[0])),p);cv.box.append(d);if(vis(cv))chat.scrollTop=chat.scrollHeight}
+ }
+}
+function tryRun(cv){if(cv.blk||cv.busy||cv.idx>=cv.N.length||cv.idx>=cv.lim)return;if(BLK[cv.id]&&BLK[cv.id]()){chkBlk();return}cv.busy=true;if(cv===V.yad){run(cv);return}slot().then(()=>{cv.open=true;if(inList){if(cur==="msgs")renderList();renderNav()}run(cv)})}
+async function run(cv){const n=cv.N[cv.idx];if(n.h)await say(cv,[{c:n.h}]);const ml=cv.idx>0&&MOOD[cv.id]&&MOOD[cv.id]();if(ml)await say(cv,[ml]);await say(cv,typeof n.pre==="function"?n.pre(S):n.pre);cv.bb.innerHTML="";const ch=n.ch.filter(c=>!c.c||c.c(S));const ig={t:"...",s:z({14:1}),a:[{s:"Message vu — aucune réponse"}],ig:1};if(ch.some(c=>c.f))ig.f="i";ch.push(ig);ch.forEach(c=>{const r=lockMsg(cv,c);if(r){const b=el("button","🔒 "+T(c.t)+" — "+r);b.disabled=true;cv.bb.append(b)}else btn(cv,c.t,()=>pick(cv,c))});if(vis(cv))chat.scrollTop=chat.scrollHeight}
+async function pick(cv,c){
+ cv.bb.innerHTML="";bub(cv,c.t,true);const k=cv.id,f=INT[k],i0=f()-cv.ign;
+ c.s.forEach((v,i)=>S[i]+=v);if(c.ig){cv.ign++;if(k==="yad")S[3]++}
+ const d=f()-cv.ign-i0;
+ await sleep(600);await say(cv,c.a||[]);
+ if(d>=2||d<=-2){fx(d>0);const r=REA[k][d>0?0:1];await say(cv,[{s:(d>0?"💞 ":"💔 ")+CH[k].n+(d>0?" t’apprécie davantage":" se méfie de toi")},r[tsC%r.length]])}
+ chkBlk();
+ if(c.f)return end(c.f);
+ cv.idx++;cv.busy=false;
+ if(cv===V.yad){if(BND.includes(cv.idx))await splash(CHT[BND.indexOf(cv.idx)]);if(cv.idx===4)unlock("fam");tryRun(cv)}else sched(cv);chkEvt();
+}
+async function end(last){
+ const cv=V.yad;sw("yad");const k=ending(last);await say(cv,script(k,last));await sleep(1800);
+ if(!found.includes(k)){found.push(k);try{localStorage.setItem("yf2",JSON.stringify(found))}catch(e){}}
+ if(V.yad.idx>=23)await splash(CHT[4]);final(k);
+}
+function ovb(t,fn){const b=el("button",t,"ob");b.onclick=fn;return b}
+function final(k){const e=ED[k];ov.style.background="linear-gradient(160deg,"+e[1][0]+","+e[1][1]+")";ov.style.display="flex";ov.style.overflowY="auto";ov.innerHTML="";ov.append(el("p","VOUS ÊTES UN…","sm"),el("h1",e[0],"big"),el("p",T(e[2]),"dsc"),el("small","Ton profil"),rad(),el("small","Tes affinités"),aff(),el("small",found.length+" / "+NEND+" fins débloquées"),ovb("Rejouer",()=>{ov.style.display="none";intro()}),ovb("Menu",menu))}
+function menu(){bar.innerHTML="";ov.style.background="linear-gradient(160deg,#3b5998,#8b9dc3)";ov.style.display="flex";ov.style.overflowY="auto";ov.innerHTML="";ov.append(el("h1","Love Mango 🥭","big"),el("p","Un jeu de drague à choix, entre rires, mangues et trahisons.","dsc"),ovb("▶ Jouer",()=>{ov.style.display="none";intro()}),ovb("🏆 Fins ("+found.length+"/"+NEND+")",gal),ovb("ℹ️ Crédits",cred))}
+function gal(){ov.style.overflowY="auto";ov.innerHTML="";ov.append(el("h1","Fins","big"));Object.keys(ED).forEach(k=>ov.append(el("p",found.includes(k)?"✅ "+ED[k][0]:"❓ ???","dsc")));ov.append(ovb("Retour",menu))}
+function cred(){ov.style.overflowY="auto";ov.innerHTML="";ov.append(el("h1","Crédits","big"),el("p","made by Atikou Marouane","dsc"),el("p","Merci d’avoir joué. Respecte les mangues.","dsc"),ovb("Retour",menu))}
+function start(){
+ const v=document.getElementById("nm");P=(v&&v.value.trim().slice(0,16))||"Marouane";
+ bio=document.getElementById("bio").value.trim()||"Nouveau sur Love Mango 🥭";setGender(G);
+ S=Array(24).fill(0);clk=0;chat.innerHTML="";bar.innerHTML="";V={};FEED=[];cur="msgs";
+ mk("yad",N);for(const k of ["yan","mik","luc","aud","ati","kag","fam","bre","nao","chl","stz"])mk(k,nm(SN[k]));
+ V.yad.lim=1e9;V.yad.open=true;me.textContent=AV[av][0];me.style.background=AV[av][1];
+ post("yad","a rejoint Love Mango et t’a ajouté en ami 🥭");clearInterval(postTimer);
+ postTimer=setInterval(()=>{const o=Object.values(V).filter(x=>x.open);const x=o[Math.floor(Math.random()*o.length)];if(x){const a=STAT[x.id];post(x.id,a[Math.floor(Math.random()*a.length)])}},45000);
+ sw("yad");tryRun(V.yad);unlock("fam");
+}
+function pickAv(i){
+ av=i;[...document.getElementById("pk").children].forEach((x,j)=>x.className=j===i?"on":"");
+ const c=document.getElementById("cm");c.innerHTML="";const m=COM[i]||{};
+ for(const k of ["yad","yan","mik","luc","ati","fam"]){const d=document.createElement("div");const s=document.createElement("span");s.append(el("b",CH[k].n),m[k]||GEN[k]);d.append(ava(CH[k].e,CH[k].c),s);c.append(d)}
+}
+function intro(){
+ bar.innerHTML="";V={};act=null;inList=false;clearInterval(postTimer);["list","feed","fr","pf"].forEach(i=>document.getElementById(i).style.display="none");nav.style.display="none";chat.style.display=bar.style.display="";back.style.display="none";hav.style.display="";toast.className="";prof.style.display="none";hav.textContent="🥭";hav.style.background="#f0b44c";hn.textContent="love Mango";hn.className="logo";st.textContent="Inscription";me.textContent="";me.style.background="transparent";
+ chat.innerHTML='<div class="intro su"><div class="logo2">love Mango 🥭</div><p>Le nouveau réseau social où tout le monde se retrouve. <b>Crée ton compte.</b></p><input id="nm" maxlength="16" placeholder="Ton prénom (par défaut : Marouane)" autocomplete="off"><div class="gn"><button id="gh">👨 Homme</button><button id="gf">👩 Femme</button></div><input id="bio" maxlength="40" placeholder="Ton statut (ex : Nouveau sur Love Mango 🥭)" autocomplete="off" style="margin-top:8px"><p>Photo de profil :</p><div class="pick" id="pk"></div><div class="pick"><input id="ce" type="text" maxlength="2" placeholder="🙂"><input id="cc" type="color" value="#3b5998"><button id="cb" style="width:auto;height:44px;border-radius:3px;padding:0 14px;font-size:14px">Perso</button></div><div class="cm" id="cm"></div></div>';
+ AV.forEach((a,i)=>{if(i>=16)return;const x=el("button",a[0]);x.style.background=a[1];x.onclick=()=>pickAv(i);document.getElementById("pk").append(x)});
+ const gb=()=>{document.getElementById("gh").className=G==="h"?"on":"";document.getElementById("gf").className=G==="f"?"on":""};
+ document.getElementById("gh").onclick=()=>{G="h";gb()};document.getElementById("gf").onclick=()=>{G="f";gb()};gb();
+ document.getElementById("cb").onclick=()=>{AV[16]=[document.getElementById("ce").value||"🙂",document.getElementById("cc").value];const pk=document.getElementById("pk");if(pk.children.length<17)pk.append(el("button",""));const x=pk.children[16];x.textContent=AV[16][0];x.style.background=AV[16][1];x.onclick=()=>pickAv(16);pickAv(16)};
+ pickAv(Math.min(av,16));btn({bb:bar},"Créer mon compte",start,"go");
+}
+const BLK={mik:()=>S[7]<=-2,luc:()=>S[9]>=2,aud:()=>S[10]<=-3,kag:()=>S[15]<=-2,yan:()=>S[8]<=-3};
+function chkBlk(){for(const k in V){const v=V[k];if(!v.blk&&BLK[k]&&BLK[k]()){v.blk=1;v.bb.innerHTML="";if(v.open)say(v,[{s:"🚫 "+CH[k].n+" vous a bloqué."}])}}}
+function lockMsg(cv,c){const s=c.s,k=cv.id;
+ if(k==="yad"&&s[0]>=2&&INT.yad()-cv.ign<=-2)return"Kim ne te fait plus confiance";
+ if(k==="luc"&&s[6]>=2&&S[9]>=1)return"Lucia a perdu confiance";
+ if(k==="mik"&&s[7]>=2&&S[7]<=-1)return"Mikil se méfie de toi";
+ if(k==="aud"&&s[10]>=2&&S[10]<=-2)return"Audrey se méfie de toi";
+ if(k==="ati"&&s[11]>=2&&S[11]<=-1)return"Atikou te trouve ennuyeux";
+ if(k==="kag"&&s[15]>=2&&S[15]<=-1)return"Kaguya a senti le mensonge";
+ if(k==="bre"&&s[16]>=2&&S[16]<=-1)return"Brenda te juge sans ambition";
+ if(k==="nao"&&s[17]>=2&&S[17]<=-1)return"Naomie se sent ignorée";
+ if(k==="chl"&&s[18]>=2&&S[19]>=2)return"Chloé a compris que tu es fidèle";
+ return c.lk&&c.lk(S)?c.lm:""}
+const MOOD={
+yad:()=>V.yad.ign>=2?"Tu me laisses de plus en plus en vu… ça me vexe.":S[2]>=3?"J’ai un doute… tu me caches quelque chose, non ?":INT.yad()>=9?"Je suis vraiment bien avec toi, tu sais 🥹":0,
+yan:()=>S[8]>=3?"Frère, tu deviens un vrai disciple 😈":S[8]<=-1?"Tu m’écoutes plus. Ingrat 😤":0,
+mik:()=>S[7]>=3?"Je te considère comme un vrai pote, tu sais.":S[7]<=-1?"Je sens que tu me joues un tour…":0,
+luc:()=>S[9]>=1?"Je ne suis pas dupe. Tu me fais espérer pour rien…":S[6]>=3?"Merci d’être là. Ça me fait du bien 🌸":0,
+aud:()=>S[10]<=-1?"Pourquoi tu me poses toutes ces questions ?":S[10]>=3?"Tu es tellement généreux, mon chéri 😘":0,
+ati:()=>S[11]>=4?"Mon duo légendaire est de retour 🎮":S[11]<=-1?"T’es vraiment un PNJ, frère.":0,
+kag:()=>S[15]>=4?"…Tu m’intéresses. Un peu.":S[15]<=-1?"Tes mensonges, je les sens.":0,
+fam:()=>S[13]>=3?"Maman : Tu es notre fierté, mon fils.":S[13]<=-1?"Papa : Tu as changé. Ça m’inquiète.":0};
+const REA={yad:[["🥰","Tu sais toujours quoi dire…","Ça me fait chaud au cœur."],["…ah.","Ok. Je vois.","Ça fait mal, tu sais."]],yan:[["Voilà, mon disciple 😈","Tu progresses, frère."],["Tu me déçois.","Ingrat 😤"]],mik:[["Merci, ça me touche.","Tu es un bon gars."],["Ah… ok.","Je te croyais plus cool."]],luc:[["🥹 Tu es adorable.","Mon cœur…"],["Je vois…","Pas besoin de me mentir."]],aud:[["Mmh, j’aime ça 😘","Tu es adorable."],["Tu doutes de moi ?","Je suis déçue…"]],ati:[["🔥 Aura +500","GG frère."],["Mdr, PNJ.","Pas ouf."]],kag:[["…Pas mal.","Intéressant."],["Dommage.","Je note."]],fam:[["Maman : Mon fils 🥹","Papa : Bien."],["Maman : Mon Dieu…","Papa : Hmm."]]};
+N[23].ch[0].lk=()=>INT.yad()-V.yad.ign<4;N[23].ch[0].lm="Kim ne ressent pas encore la même chose";
+N[12].ch.push({t:"🔓 Technique d’Atikou : « Kim, c’est le boss final. Il suffit de danser, comme dans Just Dance. »",s:z({0:3,11:1}),a:["MDR 😂😂 Just Dance ??","J’arrive. Mais tu fais le pas de Naruto, ok ?"],c:S=>S[11]>=3});
+N[14].ch.push({t:"🔓 « Mikil et moi, on a parlé. C’est un bon gars. Quoi que tu choisisses, on reste trois amis. »",s:z({0:3,7:1}),a:["Vous avez parlé… ensemble ?","Tu es plus mature que tout le monde.","Ça me touche vraiment."],c:S=>S[7]>=3});
+N[15].ch.push({t:"🔓 « Ta maman m’a dit de te dire : pars, mange, et reviens. Et moi, je viendrai te voir. »",s:z({0:3,13:1,12:1}),a:["Ta maman me dit de manger ?? 😭","Elle a toujours raison.","Tu es incroyable."],c:S=>S[13]>=3});
+N[17].ch.push({t:"🔓 Écrire à Kim : « Yanyaka m’a conseillé de te manipuler. Je refuse. »",s:z({0:3,2:-3,12:1}),a:["…Merci.","Tu aurais pu. Tu ne l’as pas fait.","Ça compte énormément."],c:S=>S[8]<=-1},{t:"🔓 Appliquer le plan de Yanyaka : « Lyon va te détruire, reste. »",s:z({2:4,8:1}),a:["Tu… tu penses vraiment ça ?","Je ne sais plus qui croire."],c:S=>S[8]>=3});
+N[22].ch.push({t:"🔓 « Lucia m’a dit de ne pas rater ma chance avec toi. »",s:z({0:2,6:1}),a:["Lucia a dit ça ?? 🥹","Elle est… incroyable."],c:S=>S[6]>=3&&S[9]<2});
+Object.assign(CH,{bre:{n:"Brenda",e:"💼",c:"#1d3557"},nao:{n:"Naomie",e:"🎤",c:"#e63946"},chl:{n:"Chloé",e:"🕵️",c:"#0b6e4f"}});
+Object.assign(GEN,{bre:"Hmm. Profil moyen. Fais mieux.",nao:"Cette photo ferait une belle pochette d’album 🎤",chl:"Joli profil. Trop joli pour être honnête 😏"});
+Object.assign(INT,{bre:()=>S[16],nao:()=>S[17],chl:()=>S[18]});
+Object.assign(THK,{bre:["« Fauché et paresseux. Zéro potentiel. »","« Un diamant brut… très brut. »","« Mon futur assistant. Euh, mari. »"],nao:["« Il ne m’écoute même pas. Impensable. »","« Il m’écoute à moitié. Ça va, pour un début. »","« Ma muse. Mon roadie. Ma moitié ? »"],chl:["« Un homme fidèle. Kim a de la chance. »","« À surveiller. Il hésite. »","« Il mord à l’hameçon… »"]});
+Object.assign(MOOD,{bre:()=>S[16]>=3?"Vous avez de l’avenir, Marouane.":S[16]<=-1?"Vous manquez cruellement d’ambition.":0,nao:()=>S[17]>=3?"Tu es mon plus grand fan, hein ? 🎶":S[17]<=-1?"Tu ne m’écoutes jamais… ça m’inspire une chanson triste.":0,chl:()=>S[19]>=2?"Hmm. Tu es plus solide que prévu…":S[18]>=3?"Tu es un petit coquin, toi 😏":0});
+Object.assign(REA,{bre:[["Excellent.","Voilà une réponse de gagnant."],["Décevant.","Je m’attendais à mieux."]],nao:[["🎶 C’est ça, la passion !","Tu comprends mon art."],["Tu ne comprends pas mon art.","Ah. D’accord."]],chl:[["Mmh 😏","On s’amuse bien."],["Ah. Tu es sérieux.","Ennuyeux. (ou fidèle)"]]});
+Object.assign(BLK,{bre:()=>S[16]<=-3,nao:()=>S[17]<=-3||!!(V.nao&&V.nao.ign>=1)});
+Object.assign(ED,{bre:["PORTE-SAC",["#134e5e","#71b280"],"Vous avez trouvé l’amour avec Brenda… ou plutôt un emploi. Vous portez ses sacs, ses dossiers et son ego. Elle vous présente comme « mon assistant »."],nao:["ROADIE",["#ee0979","#ff6a00"],"Elle est devenue célèbre. Vous portez les amplis. Son tube s’appelle « Marouane, l’homme invisible ». Au moins, vous êtes dans une chanson."],chl:["CAVALEUR",["#cb356b","#bd3f32"],"Chloé travaillait pour Kim. Le test était simple : ne pas craquer. Résultat : une facture de 25 000 francs et une Kim qui ne répond plus."]});
+Object.assign(SN,{
+bre:[{pre:["Bonjour. Brenda, directrice de Mango Corp. Je cherche un partenaire ambitieux.","Votre profil dit « rêveur ». Qu’est-ce qui vous motive ?"],ch:[["L’ambition ! Je veux monter une entreprise.",z({16:2}),["Enfin quelqu’un de sérieux.","Continuez."]],["Les mangues, les brochettes et les siestes.",z({16:-1}),["…","Je note : « dormeur »."]],["Votre argent, Brenda 😏",z({16:1,2:1}),["Honnête. Cynique. J’aime.","Mais ne comptez pas dessus."]]]},
+{pre:["J’ai un jet privé. Il est un peu en retard sur sa maintenance.","Je vous invite au gala ce soir. Costume obligatoire. Pas de tongs."],ch:[["J’y serai. Je louerai un costume.",z({16:2}),["Parfait. 20h précises.","Ne soyez pas en retard."]],["Je viens en tongs, c’est mon style.",z({16:-1}),["Je vous fais retirer à l’entrée.","Vous avez été prévenu."]],["Atikou vient aussi ? Il a un smoking Naruto.",z({11:1}),["Qui est Atikou ?","Non, laissez tomber."]]]},
+{pre:["On me demande toujours : « et votre mari, il fera quoi ? »","Vous, vous feriez quoi ?"],ch:[["Je gérerais vos finances. Et vos mangues.",z({16:2}),["Intéressant. Un CV prometteur.","Je prends."]],["Je serais heureux… et au foyer.",z({16:3}),["Parfait. Mon assistant à domicile.","(elle sourit trop)"]],["Je veux ma propre carrière.",z({16:1}),["Courageux. Je respecte.","Mais je décide du budget."]]]},
+{pre:["Offre : 6 mois d’essai comme assistant personnel. Logé, nourri, mangues incluses."],ch:[["Accepté. Où je signe ?",z({16:3}),["Ici. Et ici. Et là, page 14.","Bienvenue chez Mango Corp."]],["Je préfère rester libre.",z({16:-2}),["Dommage.","Les libres finissent seuls."]],["Négociation : 12 mois, avec congés mangue.",z({16:2}),["…Accordé.","Vous avez du cran."]]]}],
+nao:[{pre:["Hey… tu as écouté mon nouveau single « Mangue Triste » ? 🎶","Dis-moi honnêtement : c’est un tube ?"],ch:[["C’est un chef-d’œuvre. Je pleure.",z({17:2}),["Je savais que tu comprendrais l’art.","(elle essuie une larme dramatique)"]],["Honnêtement, le refrain est répétitif.",z({17:-1}),["Répétitif ?? C’est une œuvre !","Bon… tu as peut-être raison."]],["Je l’ai écouté 14 fois.",z({17:3}),["QUATORZE ?? Tu es mon fan numéro 1.","Je t’inscris au club."]]]},
+{pre:["J’ai un concert vendredi. Tu viens ? Je te réserve la première rangée."],ch:[["Évidemment ! Je porte un T-shirt avec ton nom.",z({17:2}),["Un T-shirt ?? Tu es un ange.","Je le signerai."]],["Je suis occupé vendredi…",z({17:-2}),["Occupé. Oui. Bien sûr.","Les artistes sont toujours seuls."]],["J’amène Kim.",z({17:-1}),["Kim ? Pourquoi pas.","Mais je chante pour toi, pas pour elle."]]]},
+{pre:["J’ai écrit une chanson sur toi : « Marouane, ex-futur ».","…ça rime avec « ennemi », donc je galère."],ch:[["Je suis flatté ! Chante-la moi.",z({17:3}),["🎶 Marouane… ex-futur… 🎶","(elle a la voix d’un vieux frigo, mais avec passion)"]],["Pourquoi « ex » ? On n’est même pas ensemble !",z({}),["C’est de l’art, Marouane.","Ne cherche pas la logique."]],["Fais plutôt une chanson sur Kim.",z({17:-3}),["Sur Kim ??","Je… je vais vomir une ballade."]]]},
+{pre:["Je pars en tournée 2 ans. Tu viens comme roadie ?","Je te paie en autographes."],ch:[["Roadie ? Je prends 2 amplis !",z({17:3}),["Le bon état d’esprit !","Je te donne un badge « Staff »."]],["Je ne quitte pas mon quartier.",z({17:-1}),["Dommage. Je pensais que tu avais de l’ambition.","Adieu, mon fan."]],["Négocions : un autographe + un sandwich.",z({17:2}),["Marché conclu.","Je suis une vedette généreuse."]]]}],
+chl:[{pre:["Hey Marouane 😏 Je suis Chloé, la collègue de Kim. J’ai entendu parler de toi.","Tu es plus mignon que sur les photos."],ch:[["Merci Chloé ! Toi aussi 😏",z({18:2,19:-1}),["Oh… tu es direct.","J’aime."]],["Merci, mais je suis plus intéressé par ma meilleure amie.",z({18:-1,19:1}),["Hmm. Fidèle.","Intéressant."]],["Collègue… ou espionne ? 😂",z({19:1}),["Haha, quelle imagination.","(elle ne répond pas à la question)"]]]},
+{pre:["On boit un verre ce soir ? Kim n’a pas besoin de savoir 😘"],ch:[["Pourquoi pas… (chut)",z({18:3,19:-2}),["Parfait 😏","Rendez-vous au bar.","(elle prend une capture d’écran)"]],["Non, Chloé. Je ne mens pas à Kim.",z({18:-2,19:2,0:2}),["…D’accord.","Respect. Vraiment."]],["Je viens, mais avec Kim.",z({19:1}),["Hm. Pas drôle.","Mais ok."]]]},
+{pre:S=>S[19]>=1?["Bon, j’avoue : Kim m’a demandé de te tester.","Elle voulait savoir si tu étais fidèle.","Tu as réussi. Elle pleure de joie. 🥹"]:["Je ferai comme si de rien n’était, mais…","Kim m’a demandé de te tester.","Et tu as échoué. Elle a tout vu."],ch:[["Merci de m’avoir prévenu. Dis à Kim que je l’aime.",z({0:3,18:-1}),["Je lui transmets. Elle pleure déjà.","Tu as gagné un point. Énorme."],{c:S=>S[19]>=1}],["Un test ?? Vous m’avez piégé ?",z({0:1}),["Eh oui 😅","Mais tu as réussi. Respire."],{c:S=>S[19]>=1}],["Je suis désolé. J’ai fait une erreur.",z({0:-1,2:1}),["Kim a tout vu.","Ça va lui faire mal."],{c:S=>S[19]<1}],["C’était un piège ! Pas juste !",z({0:-2}),["Pas juste ? Tu as dit oui.","À bon entendeur."],{c:S=>S[19]<1}]]}]
+});
+N[23].ch.push({t:"Finalement… Brenda m’a offert un poste. Je pars avec elle 💼",s:z({}),a:["…"],f:"l",c:S=>S[16]>=5},{t:"Naomie m’emmène en tournée. Je suis son roadie 🎤",s:z({}),a:["…"],f:"m",c:S=>S[17]>=6},{t:"Chloé m’a invité à boire un verre. Finalement, pourquoi pas ?",s:z({}),a:["…"],f:"n",c:S=>S[18]>=4&&S[19]<1});
+const addR=(i,o)=>{REL[i]=Object.assign(REL[i]||{},o)};
+addR(7,{bre:1});addR(8,{nao:1});addR(9,{chl:1});addR(11,{nao:2});addR(12,{bre:2});addR(13,{chl:2});addR(14,{nao:3});addR(15,{bre:3});addR(16,{nao:4,chl:3});addR(17,{bre:4});
+let mute=false,AC;
+function beep(f,d,ty,v){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.value=v||.04;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+document.getElementById("snd").onclick=e=>{mute=!mute;e.target.textContent=mute?"🔕":"🔔"};
+function fx(up){if(up)[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*110));else beep(140,.4,"sawtooth",.05);const a=document.getElementById("app");for(let i=0;i<6;i++){const e=el("span",up?"💖":"💔","fl");e.style.left=(15+Math.random()*70)+"%";e.style.animationDelay=(i*.12)+"s";a.append(e);setTimeout(()=>e.remove(),2300)}}
+function hm(k,v){const x=INT[k]()-v.ign;return v.blk?"🚫":x<=-2?"💔":x<=0?"🤍":x<4?"💛":x<8?"💗":"💖"}
+function rad(){const c=x=>Math.max(8,Math.min(100,Math.round(x)));
+ const A=[["Honnêteté",c(85-10*S[2]-14*S[5])],["Courage",c(85-12*S[3]-9*S[14])],["Charme",c(25+3*(S[0]+S[6]+S[7]+S[10]+S[11]+S[13]+S[15]+S[16]+S[17]+S[18]))],["Loyauté",c(70+9*S[19]+3*S[7]-14*S[9]-8*S[10])]];
+ const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 240 200");s.style.cssText="width:250px;max-width:92%;margin:6px 0";
+ const cx=120,cy=100,R=68,pts=[],sa=(e,o)=>{for(const k in o)e.setAttribute(k,o[k]);return e};
+ A.forEach((a,i)=>{const th=-Math.PI/2+i*Math.PI/2,r=R*a[1]/100;pts.push((cx+r*Math.cos(th)).toFixed(1)+","+(cy+r*Math.sin(th)).toFixed(1));s.append(sa(document.createElementNS(ns,"line"),{x1:cx,y1:cy,x2:cx+R*Math.cos(th),y2:cy+R*Math.sin(th),stroke:"#ffffff88"}));const tx=sa(document.createElementNS(ns,"text"),{x:cx+(R+24)*Math.cos(th),y:cy+(R+12)*Math.sin(th)+4,"text-anchor":"middle",fill:"#fff","font-size":11});tx.textContent=a[0]+" "+a[1];s.append(tx)});
+ s.append(sa(document.createElementNS(ns,"polygon"),{points:pts.join(" "),fill:"#ffffff66",stroke:"#fff","stroke-width":2}));return s}
+function aff(){const w=document.createElement("div");w.style.cssText="width:100%;max-width:320px;text-align:left;font-size:12px;margin:6px 0 14px";for(const k in CH){if(!V[k]||!V[k].open)continue;const v=Math.max(-4,Math.min(8,INT[k]()-V[k].ign)),r=document.createElement("div");r.style.cssText="display:flex;align-items:center;gap:6px;margin:3px 0";const b=document.createElement("div");b.style.cssText="flex:1;height:8px;border-radius:4px;background:#00000033;overflow:hidden";const f=document.createElement("div");f.style.cssText="height:100%;background:#fff;width:"+((v+4)/12*100)+"%";b.append(f);const n=el("span",CH[k].n+(V[k].blk?" 🚫":""));n.style.width="82px";r.append(n,b);w.append(r)}return w}
+Object.assign(SN,{ati:[
+{pre:["Yo ! Six seven 🤙","Hein ? Quoi ? SIX SEVEN.","T’as vu One Piece ? Luffy a dit « je serai roi des pirates ». Toi, t’as dit quoi à Kim ?"],ch:[["Six seven ?? Ça veut dire quoi ?",z({11:1}),["Rien. C’est juste SIX SEVEN.","Si tu ne comprends pas, c’est que t’es pas prêt."]],["Six seven 🤙",z({11:3}),["FRÈRE 🔥🔥","Tu viens de gagner 67 points d’aura.","SIX SEVEN !!"]],["Atikou, t’as pas autre chose à dire ?",z({}),["Non."]]]},
+{pre:["Je suis en pleine rewatch de JoJo’s Bizarre Adventure 🌀","Dis-moi : Jonathan, Joseph ou Jotaro ?","(Moi c’est Jotaro. Yare yare daze…)"],ch:[["Jotaro. Yare yare daze 😎",z({11:2}),["ORA ORA ORA 🔥","Tu as du goût, frère."]],["Joseph : « Ton prochain mot sera… »",z({11:2}),["« …Tu vas dire Joseph ! » 😂","Il a deviné ma réponse. Respect."]],["Je préfère Naruto.",z({11:-1}),["Hérétique.","Kars te mangerait au petit-déj."]]]},
+{pre:["Mec, ta situation c’est un arc filler : 40 épisodes pour rien 😭","Dio aurait déjà tout réglé en criant « MUDA MUDA MUDA ».","Toi, t’en es à combien de six seven ?"],ch:[["J’ai mon Stand : « Mangue Triste ». Pouvoir : te faire pleurer.",z({11:2}),["Un Stand émotionnel 💀","Nom officiel : « Sad Mango Requiem »."]],["ZA WARUDO ! Je stoppe le temps pour avouer à Kim.",z({11:3}),["TOKI WO TOMARE 🕒","Mais attention : 9 secondes max."]],["Je préfère les choses simples.",z({}),["Normal. Tu n’es pas un Joestar."]]]},
+{pre:["ALERTE : GTA 6 arrive !!","Si on est célibataires à 30 ans, on y joue ensemble. Contrat ?","(c’est comme le contrat de Kim, mais avec des hélicoptères)"],ch:[["Contrat signé. Avec du feutre.",z({11:2}),["Le même feutre que Kim ?? 😭","On sera les Joestar des célibataires."]],["J’ai déjà un contrat avec Kim 😅",z({}),["Ah ok. Mais si ça rate, tu reviens."]],["GTA ? Je préfère Zelda : la princesse m’attend.",z({11:1}),["La princesse t’attend depuis 1986 😭","Respect."]]]},
+{pre:["T’as essayé le speedrun du « je t’aime » ? Any%.","Moi j’ai le record du monde : 0 réussite 🏆","Mon plan : « Golden Experience Requiem ». Ton « je t’aime » retourne à zéro avant d’arriver 🤡"],ch:[["Donne-moi tes tips, Giorno.",z({11:3}),["Tip 1 : never give up on your dream.","Tip 2 : prie en italien."]],["Je suis plus un jeu à histoire.",z({11:1}),["Un RPG de 80h. Respect."]],["Ton record est triste 😂",z({11:1}),["Oui. Mais je le porte comme le manteau de Dio."]]]},
+{pre:["Le jour J approche.","Si ça tourne mal avec Kim, tu sais où me trouver : manette, canapé, chips.","KONO ATIKOU DA ! 🌀","Six seven. Six. Seven. SIX SEVEN."],ch:[["J’arrive avec les chips.",z({11:2}),["Frère. 🤝","Deux célibataires heureux, comme Dio et Jotaro (non)."]],["Je règle mes affaires d’abord.",z({}),["Ok. Je garde la manette au chaud."]],["Tu crois que c’est un jeu ?",z({11:-1}),["Oui. La vie, c’est un JoJo mal optimisé.","Mais tu as raison."]]]}
+]});
+addR(19,{ati:6});
+Object.assign(THK,{ati:["« Il ne connaît aucune référence JoJo. Un PNJ. »","« Un bon joueur. Il dit six seven de temps en temps. »","« Mon Joestar. Mon duo GTA 6. »"]});
+Object.assign(MOOD,{ati:()=>S[11]>=4?"Mon Joestar 🌀":S[11]<=-1?"T’as jamais lu JoJo ?? PNJ.":0});
+Object.assign(REA,{ati:[["🔥 Aura +67","ORA ORA ORA !"],["Mdr, PNJ.","Yare yare daze…","Pas ouf."]]});
+Object.assign(GEN,{ati:"Niveau d’aura : 67 🎮🌀"});
+let musOn=true,mt=0;
+function tone(f,d,ty,v){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+.04);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d)}catch(e){}}
+function music(){if(!musOn||mt)return;const H=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],P=[523,587,659,784,880];let i=0;
+ const step=()=>{if(!musOn){clearInterval(mt);mt=0;return}const c=H[Math.floor(i/8)%4],n=i%8;if(n%4===0)tone(c[0]/2,.9,"triangle",.05);if(n===0)c.forEach(f=>tone(f,3.2,"triangle",.012));tone(c[[0,1,2,1][n%4]]*(n>=4?2:1),.35,"sine",.022);if(n%2&&Math.random()<.45)tone(P[Math.floor(Math.random()*5)],.5,"sine",.016);i++};
+ step();mt=setInterval(step,420)}
+document.getElementById("mus").onclick=e=>{musOn=!musOn;e.target.textContent=musOn?"🎵":"🔇";if(musOn)music()};
+document.addEventListener("click",music);
+AV.push(["🦁","#e09f3e"],["🐼","#555"],["🎧","#9d4edd"],["🌈","#f72585"],["🚀","#3a0ca3"],["🍀","#2d6a4f"],["🎸","#bc4749"],["🦄","#b5179e"]);
+Object.assign(CH,{stz:{n:"Stazie II",e:"🎒",c:"#e76f51"}});
+Object.assign(INT,{stz:()=>S[20]});
+Object.assign(THK,{stz:["« Il me met mal à l’aise. »","« Il m’aide pour mon exposé, il est sympa. »","« Un grand frère cool. »"]});
+Object.assign(REA,{stz:[["Merci !! 🙏","Tu gères !"],["Ah… ok.","Hmm."]]});
+Object.assign(GEN,{stz:"Cette photo est sympa ! 🎒"});
+const myM=MOOD.yad;MOOD.yad=()=>S[20]>=3?"Stazie, ma petite cousine, m’a dit que tu l’as bien conseillée. Merci d’être quelqu’un de bien 🥹":myM();
+Object.assign(ED,{pred:["PRÉDATEUR SEXUEL",["#000000","#7a0000"],"Tu as demandé le secret à une mineure de 15 ans. Signalement, enquête, réputation détruite, plus aucun contact. Aucune excuse, aucun point, aucune pitié."]});
+NEND=Object.keys(ED).length;
+SN.stz=[{pre:["Salut ! C’est Stazie II 🎒 (le II, c’est parce que ma cousine s’appelle aussi Stazie)","Yanyaka m’a dit que tu pouvais m’aider pour mon exposé sur les manguiers 🥭","Je suis en 3ème, j’ai 15 ans, et ma prof est terrible 😭"],ch:[["Avec plaisir ! Pistes : l’origine, le climat, les usages, les récoltes.",z({20:2}),["Merci beaucoup !! Tu sauves ma note 🙏","Tu es trop gentil."]],["Tu as 15 ans ? Alors parle plutôt à tes parents ou à ta prof. Bonne chance !",z({20:3}),["Ah ok, merci quand même !","Je vais leur demander 🙂"]]]},
+{pre:["Mes parents me demandent avec qui je parle sur Love Mango 😅","Je leur dis quoi ?"],ch:[["Dis-leur la vérité : tu as demandé de l’aide pour ton exposé.",z({20:3}),["D’accord ! Ils ont dit merci 🙂","Tu es un bon gars."]],["Dis-leur que je suis un ami de Kim, c’est vrai.",z({20:2}),["Ok ! Kim est ma cousine, ils te connaissent déjà 😄"]],["Ne leur dis rien, ce sera notre secret.",z({20:-5}),["…","Pourquoi ?","Je préfère ne plus te parler."],{f:"p"}]]}];
+SN.yan[1].pre.push("Je te passe une petite nouvelle sur Love Mango : Stazie II. Fais-lui bonne impression 😈",{k:"stz"});
+Object.assign(BLK,{stz:()=>S[20]<=-3});
+Object.assign(ED,{});
+const OGN={yad:"f",luc:"f",aud:"f",bre:"f",nao:"f",chl:"f",kag:"f",stz:"f",yan:"m",mik:"m",ati:"m"};
+const FLN={luc:["Lucio","🌿"],aud:["Audric","🕶️"],bre:["Brandon","💼"],nao:["Noam","🎤"],chl:["Clovis","🕵️"],kag:["Kaito","🌙"],mik:["Mikila","🕶️"],stz:["Stazio II","🎒"],yad:["Kimo","🥭"],yan:["Yanelle","🦊"],ati:["Atika","🎮"]};
+const MF=[["coincée","coincé"],["allée","allé"],["rentrée","rentré"],["contente","content"],["fière","fier"],["seule","seul"],["prête","prêt"],["désolée","désolé"],["flattée","flatté"],["amoureuse","amoureux"],["gentille","gentil"],["mignonne","mignon"],["sûre","sûr"],["blessée","blessé"],["prévenue","prévenu"],["invitée","invité"],["perdue","perdu"],["rassurée","rassuré"],["heureuse","heureux"],["trompée","trompé"],["fatiguée","fatigué"],["distraite","distrait"],["déçue","déçu"],["tombée","tombé"],["assise","assis"],["ravie","ravi"],["touchée","touché"],["vexée","vexé"],["jalouse","jaloux"],["restée","resté"],["occupée","occupé"],["fâchée","fâché"],["étonnée","étonné"]];
+function conv(s,toFem){for(const[f,m]of MF){const a=toFem?m:f,b=toFem?f:m;s=s.replace(new RegExp("(?<![\\p{L}])"+a+"(?![\\p{L}])","giu"),x=>x[0]===x[0].toUpperCase()?b[0].toUpperCase()+b.slice(1):b)}return s}
+function gx(s,out,k){if(!flip)return s;if(out)return conv(s,true);const og=OGN[k];if(og)s=s.replace(/(?<![\p{L}])(?:je suis|j’étais|j’ai été|je me suis|je serai)[^.!?…,;]*/giu,m=>conv(m,og==="m"));return s.replace(/(?<![\p{L}])(?:tu es|t’es|tu étais|tu as été)[^.!?…,;]*/giu,m=>conv(m,true))}
+function setGender(g){if(!ORI.yad)for(const k in CH)ORI[k]=[CH[k].n,CH[k].e];flip=g==="f";FLP={};for(const k in CH){CH[k].n=ORI[k][0];CH[k].e=ORI[k][1];if(flip&&FLN[k]){FLP[ORI[k][0]]=FLN[k][0];CH[k].n=FLN[k][0];CH[k].e=FLN[k][1]}}}
+let G="h",flip=false,FLP={},ORI={},bio="",cur="msgs",FEED=[],postTimer;
+const feed=document.getElementById("feed"),fr=document.getElementById("fr"),pf=document.getElementById("pf"),nav=document.getElementById("nav");
+const STAT={yad:["a publié une photo : « Gâteau raté n°12 »","« Qui veut goûter mon gâteau pneu crevé ? »"],yan:["« Conseil du jour : jamais direct. #araignée »"],mik:["a changé sa photo de profil (avec des lunettes)"],luc:["a partagé sa recette de cookies 🍪"],aud:["a ajouté 12 photos de voyage ✈️"],ati:["« JoJo pour la 12e fois 🌀 »","a joué à GTA 6"],kag:["« L’honnêteté est une arme. »"],fam:["Maman : « Mange avant de te marier »"],bre:["« Les gagnants se lèvent à 5h. #MangoCorp »"],nao:["a sorti le single « Mangue Triste » 🎶"],chl:["« Parfois il faut tester les gens. »"],stz:["« Mon exposé sur les manguiers avance 🥭 »"]};
+function post(k,txt){FEED.unshift({k,txt,tm:clock()});if(inList&&cur==="feed")renderFeed()}
+function renderFeed(){feed.innerHTML="";if(!FEED.length)feed.append(el("p","Aucune actualité pour l’instant."));FEED.slice(0,25).forEach(p=>{const d=document.createElement("div");d.className="post";const c=CH[p.k],h=document.createElement("div");h.className="ph";h.append(ava(c.e,c.c),el("b",c.n),el("small",p.tm));const a=document.createElement("div");a.className="pa";["👍 J’aime","💬 Commenter","🥭 Mangue"].forEach(x=>a.append(el("span",x)));d.append(h,el("div",T(p.txt)),a);feed.append(d)})}
+function renderFr(){fr.innerHTML="";const o=Object.values(V).filter(v=>v.open),h=el("p",o.length+" amis");h.style.cssText="padding:10px 14px;margin:0;color:var(--mut)";fr.append(h);o.forEach(v=>{const c=CH[v.id],r=document.createElement("div");r.className="li";const t=document.createElement("div");t.className="t";t.append(el("b",c.n+" "+hm(v.id,v)),el("small",v.blk?"Bloqué":"Ami"));r.append(ava(c.e,c.c),t,el("span","💬"));r.onclick=()=>sw(v.id);fr.append(r)})}
+function renderPf(){pf.innerHTML="";const a=AV[av],d=document.createElement("div");d.className="post";d.style.textAlign="center";const x=ava(a[0],a[1]);x.style.cssText="width:90px;height:90px;font-size:48px;margin:6px auto";d.append(x,el("h2",P+" "+(G==="f"?"👩":"👨")),el("div",bio),el("p","Amis : "+Object.values(V).filter(v=>v.open).length+" · Fins : "+found.length+"/"+NEND));pf.append(d)}
+function renderNav(){nav.innerHTML="";const un=Object.values(V).reduce((s,v)=>s+v.unread,0);[["feed","🏠","Fil"],["msgs","💬","Messages"],["fr","👥","Amis"],["pf","👤","Profil"]].forEach(([k,i,l])=>{const b=document.createElement("button");b.className=cur===k?"on":"";b.append(el("b",i),l);if(k==="msgs"&&un)b.append(el("em",un));b.onclick=()=>tab(k);nav.append(b)})}
+function tab(n){inList=true;cur=n;prof.style.display="none";chat.style.display=bar.style.display="none";back.style.display=hav.style.display="none";nav.style.display="flex";["list","feed","fr","pf"].forEach(i=>document.getElementById(i).style.display="none");({msgs:list,feed,fr,pf})[n].style.display="block";hn.textContent=n==="feed"?"love Mango":{msgs:"Messages",fr:"Amis",pf:"Profil"}[n];hn.className=n==="feed"?"logo":"";st.textContent=n==="feed"?"Fil d’actualité":"";({msgs:renderList,feed:renderFeed,fr:renderFr,pf:renderPf})[n]();renderNav()}
+function unlock(id){const v=V[id];if(!v||v.lim)return;v.lim=1e9;v.open=true;setTimeout(()=>tryRun(v),3000+Math.random()*5000)}
+function sched(cv){if(cv.idx<cv.N.length)setTimeout(()=>tryRun(cv),28000+Math.random()*32000)}
+let nx=0;function slot(){const w=Math.max(0,nx-Date.now());nx=Date.now()+w+13000+Math.random()*9000;return sleep(w)}
+const BND=[4,11,15,19],CHT=[0,4,11,15,19].map(i=>N[i].h);
+async function splash(s){const q=s.split(" — ");ov.style.background="linear-gradient(160deg,#3b5998,#8b9dc3)";ov.style.display="flex";ov.style.overflowY="auto";ov.innerHTML="";ov.append(el("p",q[0].toUpperCase()+" TERMINÉ","sm"),el("h1",q[1]||s,"big"),el("p","love Mango 🥭","dsc"));await sleep(3000);ov.style.display="none"}
+function addPre(i,arr,cond){const n=N[i],p=n.pre;n.pre=S=>[...(typeof p==="function"?p(S):p),...(!cond||cond(S)?arr:[])]}
+addPre(4,["Au fait : j’ai découvert un nouveau réseau social, Love Mango 🥭 Ça ressemble à Facebook, mais avec des mangues.","Yanyaka t’a retrouvé dessus. Il m’a demandé ton contact, je te le passe 😅",{k:"yan"}]);
+addPre(5,["Je te passe le contact de Mikil. Comme ça, tu pourras lui poser des questions toi-même 😅",{k:"mik"}]);
+addPre(6,["Mon cousin Atikou cherche quelqu’un pour parler d’anime et de jeux. Je pense à toi 🎮",{k:"ati"}]);
+addPre(7,["Ma voisine de fac, Lucia, a vu ta photo et m’a demandé ton contact pour un projet. Je te le passe.",{k:"luc"}]);
+addPre(10,["Mon ancienne collègue Audrey cherche des amis ici. Elle dit que tu as l’air sympa. Voici son contact.",{k:"aud"}]);
+addPre(11,["Ma patronne Brenda cherche un assistant, je lui ai parlé de toi 💼 Voici son contact.",{k:"bre"}]);
+addPre(13,["Mon amie Naomie sort un single et cherche des fans pour son concert. Tiens, son contact 🎤",{k:"nao"}]);
+addPre(14,["Ma collègue Chloé a vu mes photos de toi et veut te connaître 😏 Voici son contact.",{k:"chl"}]);
+addPre(19,["J’ai quelqu’un à te présenter : Kaguya. Elle adore les gens honnêtes. Voici son contact 🌙",{k:"kag"}],S=>S[12]>=4);
+const pick1=a=>a[Math.floor(Math.random()*a.length)];
+function T(s){s=s.replace(/Marouane/g,P);if(flip){s=s.replace(/Tonton Joseph/g,"Tata Josée").replace(/Brayan/g,"Bryana").replace(/(?<![\p{L}])(Maman|Papa|maman|papa)(?![\p{L}])/gu,m=>({Maman:"Papa",Papa:"Maman",maman:"papa",papa:"maman"})[m])}for(const a in FLP)s=s.replace(new RegExp("(?<![\\p{L}])"+a+"(?![\\p{L}])","gu"),FLP[a]);return s}
+let SUGS={},LK={},draft="",tgT;
+const POS=["bravo","super","génial","top","j’adore","adore","bien","belle","beau","merci","love","❤","😍","😂","mdr","fier","félicitations","bonne chance","magnifique","incroyable","courage","trop bien"];
+const NEG=["nul","moche","bête","con ","stupide","ridicule","déteste","naze","horrible","pitoyable","ferme","idiot","merde","honte","menteur","arnaque"];
+const FLIRT=["belle","mignonne","sexy","😘","😍","bisou","je t’aime","canon","charmante"];
+const SI={yad:0,yan:8,mik:7,luc:6,aud:10,ati:11,kag:15,fam:13,bre:16,nao:17,chl:18,stz:20};
+function sent(s){s=s.toLowerCase();let a=0;POS.forEach(w=>{if(s.includes(w))a++});NEG.forEach(w=>{if(s.includes(w))a--});return Math.max(-2,Math.min(2,a))}
+function bump(k,n){if(k in SI)S[SI[k]]+=n}
+function inject(id,l){const v=V[id];if(v&&v.open&&!v.blk)say(v,l)}
+const EV=[
+{c:()=>S[6]-S[9]>=4,f:()=>{post("luc","« Parfois, le bonheur arrive là où on ne l’attend pas 🌸 »");inject("luc",["Je voulais juste te dire merci d’être là.","Ça compte beaucoup pour moi 🥹"]);S[6]+=1}},
+{c:()=>S[17]<=-2,f:()=>{post("nao","a sorti « Marouane, ce lâche » 🎶");inject("yad",["Naomie vient de poster une chanson sur toi… qu’est-ce que tu lui as fait ??"]);S[0]-=1}},
+{c:()=>S[8]>=4,f:()=>post("yan","« Je garde tous nos messages. Au cas où. 😈 »")},
+{c:()=>V.yad.ign>=3,f:()=>{post("yad","« Certaines personnes ne répondent jamais… 🙃 »");inject("fam",["Maman : Kim dit que tu l’ignores. Appelle-la, mon fils."]);S[13]-=1;S[0]-=1}},
+{c:()=>S[2]>=4,f:()=>{post("yad","« Les gens qui mentent finissent seuls. »");S[0]-=1}},
+{c:()=>S[11]>=4,f:()=>post("ati","« Duo ultime trouvé 🎮🌀 »")},
+{c:()=>S[0]-S[2]>=10,f:()=>{post("yad","« Certains amis valent plus que 100 mangues 🥭❤️ »");S[0]+=1}}
+].map(e=>({...e,d:0}));
+function chkEvt(){if(!S||!V.yad)return;EV.forEach(e=>{if(!e.d&&e.c()){e.d=1;e.f()}})}
+function cardK(cv,id){SUGS[id]=1;const c=CH[id],d=document.createElement("div");d.className="note sg";const tx=el("div","📇 "+CH[cv.id].n+" te propose d’ajouter "+c.n);const bs=document.createElement("div");bs.style.cssText="display:flex;gap:8px;margin-top:6px";const a=el("button","➕ Ajouter"),n=el("button","Ignorer");[a,n].forEach(b=>b.style.cssText="flex:1;padding:6px;border-radius:3px;border:1px solid var(--bd);cursor:pointer;font:inherit");a.onclick=()=>{acc(id);tx.textContent="✅ "+c.n+" ajouté à tes contacts";bs.remove()};n.onclick=()=>{tx.textContent="🚫 Suggestion ignorée (retrouve-la dans Amis)";bs.remove()};bs.append(a,n);d.append(tx,bs);cv.box.append(d);if(vis(cv))chat.scrollTop=chat.scrollHeight}
+function acc(id){if(!SUGS[id])return;delete SUGS[id];unlock(id);post(id,"et toi, vous êtes maintenant amis 🥭");if(inList&&cur==="fr")renderFr()}
+function who(k){return k==="me"?{n:P,e:AV[av][0],c:AV[av][1]}:CH[k]}
+function post(k,txt,me){FEED.unshift({k,txt,tm:clock(),n:me?0:2+Math.floor(Math.random()*14),cm:[],open:false,liked:false,me:!!me});const a=document.activeElement;if(inList&&cur==="feed"&&!(a&&a.tagName==="INPUT"&&feed.contains(a)))renderFeed()}
+function like(p){p.liked=!p.liked;p.n+=p.liked?1:-1;if(p.liked&&!p.me&&!p.cnt){p.cnt=1;LK[p.k]=(LK[p.k]||0)+1;if(LK[p.k]<=3)bump(p.k,1);chkEvt()}}
+function comment(p,t){p.cm.push({k:"me",t});p.open=false;
+ if(!p.me){const k=p.k,s=sent(t),fl=FLIRT.some(w=>t.toLowerCase().includes(w));let d=s;if(fl){if(k==="chl"){d+=2;S[19]-=1}else if(k==="stz")d=-6;else if(k==="aud"||k==="yad")d+=1}bump(k,d);
+  setTimeout(()=>{const r=k==="stz"&&fl?"Euh… j’ai 15 ans. Ce n’est pas OK. Je te bloque.":d>=1?pick1(REA[k][0]):d<=-1?pick1(REA[k][1]):pick1(["Haha merci !","😄","Ok !","Je note."]);p.cm.push({k,t:r});if(V[k])note(V[k],"a répondu à ton commentaire");if(inList&&cur==="feed")renderFeed();chkBlk();chkEvt()},4000+Math.random()*4000)}
+ renderFeed();chkEvt()}
+function userPost(v){post("me",v,true);const p=FEED[0],tl=v.toLowerCase(),s=sent(v);
+ Object.values(V).filter(x=>x.open&&!x.blk).forEach(x=>{const k=x.id,i=INT[k]()-x.ign,named=tl.includes(ORI[k][0].toLowerCase())||tl.includes(CH[k].n.toLowerCase());const ac=named&&s<0?"neg":(i>=2||(named&&i>=0))?"pos":"";if(!ac)return;
+  setTimeout(()=>{if(ac==="pos"){p.n++;if(named||Math.random()<.5){p.cm.push({k,t:pick1(REA[k][0])});bump(k,1)}}else{p.cm.push({k,t:pick1(REA[k][1])});bump(k,-2)}note(x,ac==="pos"?"a réagi à ton statut":"a commenté ton statut");if(inList&&cur==="feed")renderFeed();chkBlk();chkEvt()},5000+Math.random()*12000)});
+ renderFeed();chkEvt()}
+function renderFeed(){feed.innerHTML="";
+ const cp=document.createElement("div");cp.className="post";const inp=document.createElement("input");inp.placeholder="Quoi de neuf, "+P+" ?";inp.maxLength=120;inp.value=draft;inp.oninput=()=>draft=inp.value;inp.style.cssText="width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bd);border-radius:3px;background:var(--btn);color:var(--tx);font:inherit";const pb=el("button","Publier");pb.style.cssText="margin-top:6px;padding:6px 14px;border:0;border-radius:3px;background:var(--acc);color:#fff;font:inherit;cursor:pointer";pb.onclick=()=>{const v=inp.value.trim();if(!v)return;draft="";userPost(v)};inp.onkeydown=e=>{if(e.key==="Enter")pb.onclick()};cp.append(inp,pb);feed.append(cp);
+ FEED.slice(0,25).forEach(p=>{const d=document.createElement("div");d.className="post";const c=who(p.k),h=document.createElement("div");h.className="ph";h.append(ava(c.e,c.c),el("b",c.n),el("small",p.tm));
+  const info=el("div",(p.n?"👍 "+p.n:"")+(p.cm.length?"   💬 "+p.cm.length:""));info.style.cssText="font-size:12px;color:var(--mut);margin-top:6px";
+  const a=document.createElement("div");a.className="pa";const lb=el("span",p.liked?"👍 Tu aimes":"👍 J’aime");lb.style.cursor="pointer";if(p.liked)lb.style.textDecoration="underline";lb.onclick=()=>{like(p);renderFeed()};const cb=el("span","💬 Commenter");cb.style.cursor="pointer";cb.onclick=()=>{p.open=!p.open;renderFeed()};a.append(lb,cb);
+  d.append(h,el("div",T(p.txt)),info,a);
+  p.cm.forEach(x=>{const w=who(x.k),r=document.createElement("div");r.style.cssText="margin-top:6px;font-size:13px;padding-left:8px;border-left:3px solid var(--bd)";r.append(el("b",w.n+" "),T(x.t));d.append(r)});
+  if(p.open){const row=document.createElement("div");row.style.cssText="display:flex;gap:6px;margin-top:8px";const ci=document.createElement("input");ci.placeholder="Écris un commentaire…";ci.maxLength=120;ci.style.cssText="flex:1;min-width:0;padding:6px;border:1px solid var(--bd);border-radius:3px;background:var(--btn);color:var(--tx);font:inherit";const sb=el("button","Envoyer");sb.style.cssText="padding:6px 10px;border:0;border-radius:3px;background:var(--acc);color:#fff;font:inherit;cursor:pointer";sb.onclick=()=>{const v=ci.value.trim();if(v)comment(p,v)};ci.onkeydown=e=>{if(e.key==="Enter")sb.onclick()};row.append(ci,sb);d.append(row);setTimeout(()=>ci.focus&&ci.focus(),0)}
+  feed.append(d)})}
+function renderFr(){fr.innerHTML="";const sg=Object.keys(SUGS).filter(k=>V[k]&&!V[k].lim);
+ if(sg.length){const h=el("p","Suggestions d’amis");h.style.cssText="padding:10px 14px 4px;margin:0;font-weight:700";fr.append(h);sg.forEach(k=>{const c=CH[k],r=document.createElement("div");r.className="li";const t=document.createElement("div");t.className="t";t.append(el("b",c.n),el("small","Suggestion"));const b=el("button","➕ Ajouter");b.style.cssText="padding:6px 10px;border:0;border-radius:3px;background:var(--acc);color:#fff;font:inherit;cursor:pointer";b.onclick=()=>acc(k);r.append(ava(c.e,c.c),t,b);fr.append(r)})}
+ const o=Object.values(V).filter(v=>v.open),h=el("p",o.length+" amis");h.style.cssText="padding:10px 14px;margin:0;color:var(--mut)";fr.append(h);
+ o.forEach(v=>{const c=CH[v.id],r=document.createElement("div");r.className="li";const t=document.createElement("div");t.className="t";t.append(el("b",c.n+" "+hm(v.id,v)),el("small",v.blk?"Bloqué":"Ami"));r.append(ava(c.e,c.c),t,el("span","💬"));r.onclick=()=>sw(v.id);fr.append(r)})}
+function renderPf(){pf.innerHTML="";const a=AV[av],d=document.createElement("div");d.className="post";d.style.textAlign="center";const x=ava(a[0],a[1]);x.style.cssText="width:90px;height:90px;font-size:48px;margin:6px auto";d.append(x,el("h2",P+" "+(G==="f"?"👩":"👨")),el("p","Amis : "+Object.values(V).filter(v=>v.open).length+" · Statuts : "+FEED.filter(p=>p.me).length+" · Fins : "+found.length+"/"+NEND));pf.append(d)}
+function start(){
+ const v=document.getElementById("nm");P=(v&&v.value.trim().slice(0,16))||"Marouane";setGender(G);
+ S=Array(24).fill(0);clk=0;chat.innerHTML="";bar.innerHTML="";V={};FEED=[];SUGS={};LK={};draft="";cur="msgs";EV.forEach(e=>e.d=0);
+ mk("yad",N);for(const k of ["yan","mik","luc","aud","ati","kag","fam","bre","nao","chl","stz"])mk(k,nm(SN[k]));
+ V.yad.lim=1e9;V.yad.open=true;me.textContent=AV[av][0];me.style.background=AV[av][1];
+ post("yad","t’a envoyé une invitation sur Love Mango 🥭");clearInterval(postTimer);
+ postTimer=setInterval(()=>{const o=Object.values(V).filter(x=>x.open&&!x.blk);const x=pick1(o);if(x){const a=STAT[x.id];post(x.id,pick1(a))}},45000);
+ sw("yad");tryRun(V.yad);
+}
+function intro(){
+ bar.innerHTML="";V={};act=null;inList=false;clearInterval(postTimer);setGender(G);["list","feed","fr","pf"].forEach(i=>document.getElementById(i).style.display="none");nav.style.display="none";chat.style.display=bar.style.display="";back.style.display="none";hav.style.display="";toast.className="";prof.style.display="none";hav.textContent="🥭";hav.style.background="#f0b44c";hn.textContent="love Mango";hn.className="logo";st.textContent="Inscription";me.textContent="";me.style.background="transparent";
+ chat.innerHTML='<div class="intro su"><div class="logo2">love Mango 🥭</div><p>Le réseau social où tout le monde se retrouve. <b>Crée ton compte.</b></p><input id="nm" maxlength="16" placeholder="Ton prénom (par défaut : Marouane)" autocomplete="off"><div class="gn"><button id="gh">👨 Homme</button><button id="gf">👩 Femme</button></div><p>Photo de profil :</p><div class="pick" id="pk"></div><div class="pick"><input id="ce" type="text" maxlength="2" placeholder="🙂"><input id="cc" type="color" value="#3b5998"><button id="cb" style="width:auto;height:44px;border-radius:3px;padding:0 14px;font-size:14px">Perso</button></div><div class="cm" id="cm"></div></div>';
+ AV.forEach((a,i)=>{if(i>=16)return;const x=el("button",a[0]);x.style.background=a[1];x.onclick=()=>pickAv(i);document.getElementById("pk").append(x)});
+ const gb=()=>{document.getElementById("gh").className=G==="h"?"on":"";document.getElementById("gf").className=G==="f"?"on":""};
+ document.getElementById("gh").onclick=()=>{G="h";setGender(G);gb();pickAv(av)};document.getElementById("gf").onclick=()=>{G="f";setGender(G);gb();pickAv(av)};gb();
+ document.getElementById("cb").onclick=()=>{AV[16]=[document.getElementById("ce").value||"🙂",document.getElementById("cc").value];const pk=document.getElementById("pk");if(pk.children.length<17)pk.append(el("button",""));const x=pk.children[16];x.textContent=AV[16][0];x.style.background=AV[16][1];x.onclick=()=>pickAv(16);pickAv(16)};
+ pickAv(Math.min(av,16));btn({bb:bar},"Créer mon compte",start,"go");
+}
+function menu(){
+ bar.innerHTML="";nav.style.display="none";ov.style.background="linear-gradient(160deg,#2b4a8b,#3b5998 45%,#f0a63c)";ov.style.display="flex";ov.style.overflowY="hidden";ov.innerHTML="";
+ for(let i=0;i<16;i++){const m=el("span","🥭","mg");m.style.left=Math.random()*100+"%";m.style.fontSize=(18+Math.random()*26)+"px";m.style.animationDuration=(7+Math.random()*9)+"s";m.style.animationDelay=(-Math.random()*12)+"s";ov.append(m)}
+ const tips=["Le réseau social où l’on retrouve ses amis… et ses ennuis.","Chaque message compte. Chaque like aussi.",Object.keys(CH).length+" contacts, 5 chapitres, "+NEND+" fins.","Un commentaire de travers peut tout changer."];let ti=0;
+ const tg=el("p",tips[0],"dsc");tg.style.minHeight="42px";
+ const pv=document.createElement("div");pv.className="pv";[["a","Marouane, t’es réveillé ??"],["b","Qu’est-ce qui se passe ?"],["a","Il faut que je te dise un truc… 🥭"]].forEach((x,i)=>{const s=el("span",T(x[1]));s.className=x[0];s.style.animationDelay=(i*.8+.3)+"s";pv.append(s)});
+ ov.append(el("div","love Mango","lg"),tg,pv,ovb("▶ Jouer",()=>{ov.style.display="none";intro()}),ovb("🏆 Fins ("+found.length+"/"+NEND+")",gal),ovb("ℹ️ Crédits",cred),el("small","made by Atikou Marouane"));
+ clearInterval(tgT);tgT=setInterval(()=>{if(ov.style.display==="none"||!tg.isConnected){clearInterval(tgT);return}tg.textContent=tips[++ti%tips.length]},3200);
+}
+tgT=0;
+addPre(12,["Au fait, Chloé m’a dit que tu avais été très « gentil » avec elle. Intéressant…",{fx:()=>{S[0]-=1}}],S=>S[18]>=2&&S[19]<1);
+addPre(13,["Lucia m’a dit que tu lui as fait des promesses… Marouane ?",{fx:()=>{S[0]-=2}}],S=>S[9]>=1);
+addPre(14,["Mikil m’a dit que tu es quelqu’un de bien. Ça me fait plaisir.",{fx:()=>{S[0]+=1}}],S=>S[7]>=3);
+addPre(15,["Marouane… tu as envoyé de l’argent à Audrey ?? Elle a déjà arnaqué trois personnes de mon bureau !"],S=>S[10]>=3);
+addPre(16,["Naomie a écrit une chanson sur toi, apparemment. J’espère que tu t’en sors 😅"],S=>S[17]>=3);
+addPre(17,["Brenda m’a dit qu’elle t’a proposé un poste. Tu vas partir ?"],S=>S[16]>=4);
+addPre(20,["Yanyaka m’a dit qu’il te donnait des conseils… j’espère que tu ne l’écoutes pas.",{fx:()=>{S[0]-=1}}],S=>S[8]>=3);
+addPre(21,["Atikou m’a dit que tu es son meilleur ami. J’ai ri pendant dix minutes 😂"],S=>S[11]>=5);
+N[15].ch.push({t:"🔓 « Merci de m’avoir prévenu. Je bloque Audrey tout de suite. »",s:z({0:2,10:-6}),a:["Tu as bien fait. Je suis soulagée."],c:S=>S[10]>=3});
+menu();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atikou's games – jeux gratuits dans ton navigateur</title>
+<meta name="description" content="Atikou's games : des mini-jeux gratuits à jouer sur téléphone ou ordinateur, sans installation. Empile, Petit envol, Coup Franc Arcade, Love Mango et bien d'autres bientôt.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16133f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕹️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- ▼▼ PUB : colle ici le script Google AdSense (dans le <head>) une fois ton compte validé ▼▼
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+<style>
+:root{--ink:#16133f;--paper:#f3efff;--mango:#ffb627;--pink:#ff4f87;--mint:#35e0a8;--sky:#4cc3ff;--r:22px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--paper);font:400 17px/1.5 Outfit,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+ background-image:radial-gradient(rgba(243,239,255,.09) 1.5px,transparent 1.5px);background-size:26px 26px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--mango);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+
+/* bandeau défilant */
+.marquee{background:var(--mango);color:var(--ink);overflow:hidden;white-space:nowrap;font-weight:700;border-bottom:4px solid var(--ink)}
+.marquee div{display:inline-block;padding:7px 0;animation:mq 30s linear infinite}
+.marquee span{margin:0 22px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* héros */
+.hero{padding:44px 0 26px;text-align:center}
+h1{font:400 clamp(46px,12vw,118px)/.9 "Bagel Fat One",sans-serif;margin:0;letter-spacing:-.01em;color:var(--paper);text-shadow:5px 5px 0 var(--pink),10px 10px 0 var(--ink)}
+h1 .ap{color:var(--mango)}
+h1 .g{display:block;font-size:.62em;color:var(--mint);text-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg);margin-top:8px}
+.lead{max-width:520px;margin:30px auto 0;font-size:19px;opacity:.9}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.chip{border:2px solid var(--paper);border-radius:99px;padding:4px 14px;font-weight:600;font-size:15px}
+
+/* pubs */
+.ad{margin:26px auto;max-width:728px;min-height:90px;border:2px dashed rgba(243,239,255,.4);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:rgba(243,239,255,.55);padding:8px;position:relative;overflow:hidden}
+.ad::before{content:"Publicité";position:absolute;top:4px;left:10px;font-size:11px}
+.ad.tall{min-height:250px;max-width:336px}
+
+/* section */
+h2{font:400 clamp(30px,6vw,46px)/1 "Bagel Fat One",sans-serif;margin:46px 0 22px;display:inline-block;background:var(--pink);color:var(--paper);padding:6px 20px 8px;border:4px solid var(--paper);border-radius:14px;transform:rotate(-1.5deg);box-shadow:5px 5px 0 var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:30px 24px}
+
+/* tickets */
+.ticket{--c:var(--mango);position:relative;display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);background:var(--c);border:4px solid var(--paper);border-radius:var(--r);padding:0;cursor:pointer;box-shadow:7px 7px 0 rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s}
+.ticket:nth-child(odd){transform:rotate(-1.2deg)}
+.ticket:nth-child(even){transform:rotate(1.1deg)}
+.ticket:hover,.ticket:focus-visible{transform:rotate(0) translateY(-6px);box-shadow:7px 13px 0 rgba(0,0,0,.45)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:128px;width:26px;height:26px;background:var(--ink);border:4px solid var(--paper);border-radius:50%}
+.ticket::before{left:-17px;border-color:transparent var(--paper) transparent transparent;transform:rotate(0)}
+.ticket::after{right:-17px;border-color:transparent transparent transparent var(--paper)}
+.art{height:140px;display:grid;place-items:center;font-size:76px;border-bottom:4px dashed var(--ink);border-radius:var(--r) var(--r) 0 0;overflow:hidden}
+.ticket .info{padding:16px 18px 18px}
+.ticket h3{font:400 27px/1 "Bagel Fat One",sans-serif;margin:0 0 6px}
+.ticket p{margin:0 0 14px;font-size:15px;line-height:1.35;font-weight:600}
+.go{display:inline-block;background:var(--ink);color:var(--paper);font-weight:700;padding:7px 18px;border-radius:99px}
+.tags{font-size:13px;font-weight:700;opacity:.75;margin-bottom:8px}
+.t1{--c:var(--mango)}.t2{--c:var(--sky)}.t3{--c:var(--mint)}.t4{--c:var(--pink)}
+.t1 .art{background:#ffd36e}.t2 .art{background:#a7e1ff}.t3 .art{background:#a4f1d6}.t4 .art{background:#ff9bbb}
+.t4{color:var(--ink)}
+
+/* bientôt */
+.soon{border:4px dashed rgba(243,239,255,.5);border-radius:var(--r);min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px;color:rgba(243,239,255,.8)}
+.soon b{font:400 62px/1 "Bagel Fat One",sans-serif;color:var(--mango)}
+.soon span{font-weight:700;font-size:20px}
+.soon small{font-size:14px;opacity:.75}
+.soon .stamp{margin-top:8px;border:3px solid var(--pink);color:var(--pink);padding:2px 12px;border-radius:8px;font-weight:700;transform:rotate(-6deg)}
+
+/* pied */
+footer{margin-top:60px;border-top:4px solid var(--paper);padding:26px 0 40px;text-align:center;font-size:15px;opacity:.85}
+footer a{margin:0 8px}
+
+/* écran de jeu */
+#player{position:fixed;inset:0;z-index:50;background:var(--ink);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
+#player.on{display:flex}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--mango);color:var(--ink);border-bottom:4px solid var(--paper)}
+#bar strong{font:400 22px/1 "Bagel Fat One",sans-serif}
+#bar button{font:700 16px Outfit,sans-serif;background:var(--ink);color:var(--paper);border:0;border-radius:99px;padding:8px 18px;cursor:pointer}
+#frame{flex:1;width:100%;border:0;background:#000}
+
+@media (prefers-reduced-motion:reduce){.marquee div{animation:none}.ticket,.ticket:hover{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="marquee" aria-hidden="true"><div>
+<span>🕹️ Jeux gratuits</span><span>📱 Sur téléphone</span><span>🚫 Rien à installer</span><span>🥭 Fait avec amour</span><span>🆕 De nouveaux jeux bientôt</span>
+<span>🕹️ Jeux gratuits</span><span>📱 Sur téléphone</span><span>🚫 Rien à installer</span><span>🥭 Fait avec amour</span><span>🆕 De nouveaux jeux bientôt</span>
+</div></div>
+
+<header class="hero wrap">
+  <h1>Atikou<span class="ap">'</span>s<span class="g">games</span></h1>
+  <p class="lead">Des petits jeux gratuits, jouables tout de suite. Choisis un ticket, appuie, c'est parti.</p>
+  <div class="chips"><span class="chip">Gratuit</span><span class="chip">Sans inscription</span><span class="chip">Mobile &amp; PC</span></div>
+</header>
+
+<main class="wrap">
+
+  <!-- PUB 1 : bannière haute (728×90 ou responsive) -->
+  <div class="ad" id="ad-top"><!-- Colle ici ton bloc AdSense --> Espace pub 728×90</div>
+
+  <h2 id="jeux">Les jeux</h2>
+  <div class="grid">
+    <button class="ticket t1" data-src="jeux/empile.html" data-title="Empile">
+      <div class="art">🧱</div>
+      <div class="info"><div class="tags">Adresse · 1 doigt</div><h3>Empile</h3><p>Lâche chaque bloc au bon moment et monte la tour la plus haute.</p><span class="go">Jouer</span></div>
+    </button>
+    <button class="ticket t2" data-src="jeux/petit-envol.html" data-title="Petit envol">
+      <div class="art">🐤</div>
+      <div class="info"><div class="tags">Réflexes · Zen</div><h3>Petit envol</h3><p>Fais voler le petit oiseau entre les piliers sous le ciel du soir.</p><span class="go">Jouer</span></div>
+    </button>
+    <button class="ticket t3" data-src="jeux/coup-franc-arcade.html" data-title="Coup Franc Arcade">
+      <div class="art">⚽</div>
+      <div class="info"><div class="tags">Sport · Personnalisable</div><h3>Coup Franc Arcade</h3><p>Trace la trajectoire du ballon, passe le mur et bats le gardien.</p><span class="go">Jouer</span></div>
+    </button>
+    <button class="ticket t4" data-src="jeux/love-mango.html" data-title="Love Mango">
+      <div class="art">🥭💬</div>
+      <div class="info"><div class="tags">Histoire · 4 fins</div><h3>Love Mango</h3><p>Écris à ta meilleure amie sans tout gâcher. Une fin est secrète.</p><span class="go">Jouer</span></div>
+    </button>
+  </div>
+
+  <!-- PUB 2 : au milieu -->
+  <div class="ad tall" id="ad-mid"><!-- Colle ici ton bloc AdSense --> Espace pub 336×280</div>
+
+  <h2>Bientôt</h2>
+  <div class="grid">
+    <div class="soon"><b>?</b><span>Jeu mystère</span><small>En cours de fabrication</small><div class="stamp">Coming soon</div></div>
+    <div class="soon"><b>?</b><span>Jeu mystère</span><small>En cours de fabrication</small><div class="stamp">Coming soon</div></div>
+    <div class="soon"><b>?</b><span>Jeu mystère</span><small>Une idée ? Dis-la nous !</small><div class="stamp">Coming soon</div></div>
+  </div>
+
+  <!-- PUB 3 : bas de page -->
+  <div class="ad" id="ad-bottom"><!-- Colle ici ton bloc AdSense --> Espace pub 728×90</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© <span id="y">2026</span> Atikou's games · Fait avec 🥭</p>
+    <p><a href="confidentialite.html">Confidentialité &amp; cookies</a></p>
+  </div>
+</footer>
+
+<div id="player" role="dialog" aria-modal="true" aria-label="Jeu">
+  <div id="bar"><strong id="ptitle"></strong><button id="close" type="button">✕ Fermer</button></div>
+  <iframe id="frame" title="Jeu" allow="autoplay; fullscreen; vibrate"></iframe>
+</div>
+
+<script>
+document.getElementById('y').textContent=new Date().getFullYear();
+const P=document.getElementById('player'),F=document.getElementById('frame'),T=document.getElementById('ptitle');
+function open_(src,title){T.textContent=title;F.title=title;F.src=src;P.classList.add('on');document.body.style.overflow='hidden';document.getElementById('close').focus()}
+function close_(){P.classList.remove('on');F.src='about:blank';document.body.style.overflow=''}
+document.querySelectorAll('.ticket').forEach(b=>b.addEventListener('click',()=>open_(b.dataset.src,b.dataset.title)));
+document.getElementById('close').addEventListener('click',close_);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&P.classList.contains('on'))close_()});
+</script>
+</body>
+</html>

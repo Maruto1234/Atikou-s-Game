@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Empile</title>
+<meta name="claude:search" content="Empile est un jeu d’arcade à une main pour téléphone, proche de Stack. Un bloc coloré glisse de gauche à droite et on le lâche au bon moment pour bâtir la tour la plus haute. Les parties qui dépassent tombent, les alignements parfaits font grandir le bloc et jouent des notes de plus en plus aiguës.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2b2147;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1530}}
+:root[data-theme="dark"]{--bg:#1b1530}
+html,body{margin:0;background:var(--bg);overflow:hidden}
+body{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Touchez pour lâcher le bloc"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const VW=360,BH=30;let VH=640,S=1;
+function fit(){
+  const d=devicePixelRatio||1,aw=innerWidth||360,ah=innerHeight||640;
+  S=Math.min(aw/VW,ah/VH);const w=VW*S,h=VH*S;
+  cv.style.width=w+'px';cv.style.height=h+'px';
+  cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx.setTransform(d*S,0,0,d*S,0,0);
+}
+addEventListener('resize',fit);fit();
+
+// Audio
+let ac=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function tone(f,v,type,dur,slide){
+  if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
+  o.type=type;o.frequency.setValueAtTime(f,n);if(slide)o.frequency.exponentialRampToValueAtTime(slide,n+dur);
+  g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(v,n+0.01);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+dur+0.05);
+}
+const pent=[0,2,4,7,9];
+const note=i=>262*Math.pow(2,(pent[i%5]+12*Math.floor(i/5%3))/12);
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+// État
+const START_W=150;
+let stack,cur,debris,fx,parts,score,combo,best=0,state='ready',t=0,cam=0,bgHue=250,deadT=0,shake=0,newBest=false;
+try{best=+localStorage.getItem('empile')||0}catch(e){}
+function hueOf(i){return(250+i*9)%360}
+function reset(){
+  stack=[{x:(VW-START_W)/2,w:START_W,h:hueOf(0)}];debris=[];fx=[];parts=[];score=0;combo=0;cam=0;newBest=false;state='ready';
+  next();
+}
+function next(){
+  const n=stack.length,top=stack[n-1];
+  cur={x:-top.w*0.4,w:top.w,dir:1,h:hueOf(n),n};
+}
+function drop(){
+  audio();
+  if(state==='dead'){if(deadT>0.7)reset();return}
+  if(state==='ready')state='play';
+  const top=stack[stack.length-1];
+  const l=Math.max(cur.x,top.x),r=Math.min(cur.x+cur.w,top.x+top.w),ov=r-l;
+  if(ov<=0){
+    debris.push({x:cur.x,w:cur.w,wy:cur.n*BH,vy:0,h:cur.h,rot:0,vr:cur.dir*1.5});
+    end();return;
+  }
+  let nx=l,nw=ov;
+  if(Math.abs(cur.x-top.x)<5){
+    nx=top.x;nw=top.w;combo++;
+    if(combo>=3)nw=Math.min(START_W,nw+8),nx=Math.max(0,nx-4);
+    fx.push({x:nx,w:nw,wy:cur.n*BH,l:0.5});
+    tone(note(combo+4)*2,0.14,'triangle',0.8);tone(note(combo+4)*4,0.04,'sine',0.5);vib(12);
+    for(let i=0;i<10;i++)parts.push({x:nx+Math.random()*nw,wy:cur.n*BH+BH/2,vx:(Math.random()-.5)*120,vy:60+Math.random()*120,l:0.7,m:0.7,r:2.6});
+  }else{
+    combo=0;
+    tone(note(score),0.12,'sine',0.35);
+    const cx=cur.x<top.x?cur.x:r,cw=cur.w-ov;
+    debris.push({x:cx,w:cw,wy:cur.n*BH,vy:0,h:cur.h,rot:0,vr:(cur.x<top.x?-1:1)*1.2});
+  }
+  stack.push({x:nx,w:nw,h:cur.h});score++;next();
+}
+function end(){
+  state='dead';deadT=0;shake=8;tone(140,0.2,'sine',0.4,50);vib(60);
+  if(score>best){best=score;newBest=true;try{localStorage.setItem('empile',best)}catch(e){}}
+}
+addEventListener('pointerdown',e=>{e.preventDefault();drop()});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();drop()}});
+
+function update(dt){
+  t+=dt;shake=Math.max(0,shake-dt*25);
+  const target=stack.length-1;cam+=(target-cam)*Math.min(1,dt*4);
+  bgHue+=((hueOf(stack.length)-bgHue+540)%360-180)*Math.min(1,dt*2);
+  fx=fx.filter(f=>(f.l-=dt)>0);
+  parts=parts.filter(p=>(p.l-=dt)>0);parts.forEach(p=>{p.x+=p.vx*dt;p.wy+=p.vy*dt;p.vy-=260*dt});
+  debris=debris.filter(d=>d.wy>-300);debris.forEach(d=>{d.vy+=900*dt;d.wy-=d.vy*dt;d.rot+=d.vr*dt});
+  if(state==='dead'){deadT+=dt;return}
+  const sp=130+Math.min(score,50)*4.5;
+  cur.x+=cur.dir*sp*dt;
+  if(cur.x<-cur.w*0.5){cur.x=-cur.w*0.5;cur.dir=1}
+  if(cur.x>VW-cur.w*0.5){cur.x=VW-cur.w*0.5;cur.dir=-1}
+}
+
+const base=()=>VH*0.7;
+const sy=wy=>base()-wy+cam*BH;
+function block(x,wy,w,hue,alpha){
+  const y=sy(wy)-BH;
+  ctx.globalAlpha=alpha==null?1:alpha;
+  ctx.beginPath();ctx.roundRect(x,y,w,BH-2,7);
+  const g=ctx.createLinearGradient(0,y,0,y+BH);
+  g.addColorStop(0,`hsl(${hue},80%,68%)`);g.addColorStop(1,`hsl(${hue},75%,52%)`);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.roundRect(x+4,y+3,Math.max(0,w-8),5,3);ctx.fill();
+  ctx.globalAlpha=1;
+}
+function draw(){
+  ctx.save();
+  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  const g=ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,`hsl(${bgHue},55%,24%)`);g.addColorStop(1,`hsl(${bgHue+35},60%,42%)`);
+  ctx.fillStyle=g;ctx.fillRect(-20,-20,VW+40,VH+40);
+  // étoiles douces en parallaxe
+  for(let i=0;i<26;i++){
+    const px=(i*97)%VW,py=((i*173)%VH+cam*BH*0.15*(1+i%3))%VH;
+    ctx.fillStyle=`rgba(255,255,255,${.12+.1*Math.sin(t*2+i)})`;ctx.beginPath();ctx.arc(px,py,1+i%3*.6,0,7);ctx.fill();
+  }
+  // sol
+  if(sy(0)<VH+40){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,sy(0),VW,VH)}
+  // anneaux parfaits
+  fx.forEach(f=>{const k=1-f.l/0.5;ctx.strokeStyle=`rgba(255,255,255,${1-k})`;ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(f.x-k*14,sy(f.wy)-BH-k*8,f.w+k*28,BH-2+k*16,10);ctx.stroke()});
+  stack.forEach((b,i)=>{const y=sy(i*BH);if(y>-BH&&y<VH+BH*2)block(b.x,i*BH,b.w,b.h)});
+  if(state!=='dead')block(cur.x,cur.n*BH,cur.w,cur.h);
+  debris.forEach(d=>{ctx.save();ctx.translate(d.x+d.w/2,sy(d.wy)-BH/2);ctx.rotate(d.rot);ctx.translate(-d.x-d.w/2,-(sy(d.wy)-BH/2));block(d.x,d.wy,d.w,d.h,0.9);ctx.restore()});
+  parts.forEach(p=>{ctx.globalAlpha=p.l/p.m;ctx.fillStyle='#fff7cf';ctx.beginPath();ctx.arc(p.x,sy(p.wy),p.r,0,7);ctx.fill()});ctx.globalAlpha=1;
+  ctx.restore();
+  // texte
+  ctx.textAlign='center';ctx.fillStyle='#fff';
+  const F=(s,w)=>ctx.font=`${w||600} ${s}px Fredoka,"Trebuchet MS",system-ui,sans-serif`;
+  if(state!=='dead'){
+    F(64);ctx.globalAlpha=.95;ctx.fillText(score,VW/2,100);ctx.globalAlpha=1;
+    if(combo>=2){F(18);ctx.fillStyle='#ffe9a0';ctx.fillText('Parfait ×'+combo,VW/2,128);ctx.fillStyle='#fff'}
+  }
+  if(state==='ready'){
+    F(44);ctx.fillText('Empile',VW/2,VH*0.24);
+    F(17,500);ctx.globalAlpha=.65+.35*Math.sin(t*4);ctx.fillText('Touche pour lâcher le bloc',VW/2,VH*0.24+34);ctx.globalAlpha=1;
+    if(best){F(15,500);ctx.globalAlpha=.7;ctx.fillText('Record : '+best,VW/2,VH*0.24+62);ctx.globalAlpha=1}
+  }
+  if(state==='dead'){
+    const a=Math.min(1,deadT*2.5);ctx.globalAlpha=a;
+    ctx.fillStyle='rgba(20,14,40,.62)';ctx.beginPath();ctx.roundRect(40,VH*0.2,VW-80,200,26);ctx.fill();
+    ctx.fillStyle='#fff';F(22);ctx.fillText('Tour terminée',VW/2,VH*0.2+40);
+    F(64);ctx.fillText(score,VW/2,VH*0.2+112);
+    F(16,500);ctx.fillStyle=newBest?'#ffe9a0':'#fff';ctx.fillText(newBest?'Nouveau record ✨':'Record : '+best,VW/2,VH*0.2+142);
+    if(deadT>0.7){ctx.fillStyle='#fff';ctx.globalAlpha=.6+.4*Math.sin(t*5);ctx.fillText('Touche pour rejouer',VW/2,VH*0.2+175)}
+    ctx.globalAlpha=1;
+  }
+}
+reset();
+let last=performance.now();
+function loop(n){requestAnimationFrame(loop);const dt=Math.min(0.033,(n-last)/1000);last=n;update(dt);draw()}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
